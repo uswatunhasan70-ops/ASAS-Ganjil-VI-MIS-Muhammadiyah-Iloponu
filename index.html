@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBT ASAS Ganjil 2026/2027 - MIS Muhammadiyah Iloponu</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome untuk Ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      user-select: none; /* Mencegah seleksi teks soal dengan mudah */
+    }
+    textarea, input[type="text"] {
+      user-select: text;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 antialiased">
+
+  <!-- ==================== GLOBAL LOADING OVERLAY ==================== -->
+  <div id="loadingOverlay" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden flex-col items-center justify-center p-4 text-white">
+    <div class="w-14 h-14 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+    <p id="loadingText" class="text-lg font-semibold text-center">Memuat data ujian...</p>
+    <p id="loadingSubtext" class="text-xs text-slate-300 mt-1 text-center">Mohon tunggu sebentar, jangan tutup halaman ini.</p>
+  </div>
+
+  <!-- ==================== CUSTOM MODAL DIALOG ==================== -->
+  <div id="customModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 transform transition-all border border-slate-100">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="modalIconContainer" class="w-11 h-11 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">
+          <i id="modalIcon" class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+      </div>
+      <div id="modalBody" class="text-sm text-slate-600 leading-relaxed mb-6">
+        Apakah Anda yakin?
+      </div>
+      <div id="modalActions" class="flex items-center justify-end gap-3">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          Batal
+        </button>
+        <button id="modalConfirmBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 1: HALAMAN LOGIN ==================== -->
+  <main id="loginView" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+      <!-- Banner Header Sekolah -->
+      <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 p-6 sm:p-8 text-white text-center relative">
+        <div class="w-20 h-20 mx-auto bg-white rounded-2xl p-2 shadow-lg flex items-center justify-center mb-4">
+          <img
+            src="https://iili.io/oqNQlaf.md.png"
+            alt="Logo MIS Muhammadiyah Iloponu"
+            class="w-full h-full object-contain"
+            onerror="this.onerror=null; this.src='https://placehold.co/120x120/059669/ffffff?text=MIS+MI';"
+          />
+        </div>
+        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-emerald-50 text-xs font-semibold tracking-wide uppercase mb-2">
+          Computer-Based Test (CBT)
+        </span>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">MIS Muhammadiyah Iloponu</h1>
+        <p class="text-emerald-100 text-sm mt-1 font-medium">Asesmen Sumatif Akhir Semester (ASAS) Ganjil 2026/2027</p>
+        <div class="mt-3 inline-flex flex-wrap items-center justify-center gap-2 text-xs bg-black/20 px-3.5 py-2 rounded-xl text-emerald-50">
+          <span class="inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>Kelas VI / Fase C &bull; 60 Menit</span>
+          </span>
+          <span class="hidden sm:inline opacity-60">|</span>
+          <span class="inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-chalkboard-user"></i>
+            <span>Wali Kelas: <strong>Suriati I Masi, S.Pd.I</strong></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Form Login Siswa -->
+      <form id="loginForm" class="p-6 sm:p-8 space-y-5">
+        <!-- Status Koneksi Backend -->
+        <div id="connectionStatus" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <span class="flex items-center gap-2 font-medium text-slate-600">
+            <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="statusLabel">Menghubungkan ke server sekolah...</span>
+          </span>
+          <button type="button" id="refreshDataBtn" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">
+            Muat Ulang
+          </button>
+        </div>
+
+        <!-- Pencarian & Pilih Nama Siswa -->
+        <div>
+          <label for="studentSearch" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            1. Cari & Pilih Nama Peserta Ujian
+          </label>
+          <div class="relative mb-2">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input
+              type="text"
+              id="studentSearch"
+              placeholder="Ketik nama Anda untuk mencari..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+              autocomplete="off"
+            />
+          </div>
+          <select
+            id="studentSelect"
+            required
+            class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+          >
+            <option value="">-- Memuat daftar nama siswa... --</option>
+          </select>
+          <p id="studentCountHint" class="text-xs text-slate-400 mt-1">Menampilkan seluruh siswa Kelas VI.</p>
+        </div>
+
+        <!-- Pilih Mata Pelajaran -->
+        <div>
+          <label for="subjectSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            2. Pilih Mata Pelajaran
+          </label>
+          <select
+            id="subjectSelect"
+            required
+            class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+          >
+            <option value="">-- Pilih Mata Pelajaran --</option>
+          </select>
+        </div>
+
+        <!-- Peringatan Jika Sudah Mengerjakan -->
+        <div id="alreadySubmittedAlert" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
+          <i class="fa-solid fa-circle-exclamation text-base mt-0.5 shrink-0"></i>
+          <div>
+            <p class="font-bold">Akses Ditolak: Ujian Sudah Dikerjakan</p>
+            <p class="mt-0.5">Peserta atas nama tersebut sudah mengumpulkan jawaban untuk mata pelajaran ini. Ujian tidak dapat diulang.</p>
+          </div>
+        </div>
+
+        <!-- Informasi Tata Tertib Singkat -->
+        <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 space-y-1">
+          <p class="font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved text-amber-600"></i>
+            Perhatian Sebelum Memulai:
+          </p>
+          <ul class="list-disc list-inside space-y-0.5 text-amber-800">
+            <li>Waktu pengerjaan otomatis berjalan <strong>60 menit</strong>.</li>
+            <li>Dilarang berpindah tab atau keluar dari layar ujian (tercatat otomatis).</li>
+            <li>Jawaban tersimpan otomatis di perangkat jika koneksi terganggu.</li>
+          </ul>
+        </div>
+
+        <button
+          type="submit"
+          id="startExamBtn"
+          class="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2"
+        >
+          <span>Mulai Ujian Sekarang</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 2: HALAMAN UJIAN AKTIF ==================== -->
+  <div id="examView" class="hidden flex-1 flex flex-col min-h-screen">
+    <!-- Sticky Top Header Ujian -->
+    <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <!-- Identitas Sekolah & Mapel -->
+        <div class="flex items-center gap-3 min-w-0">
+          <img
+            src="https://iili.io/oqNQlaf.md.png"
+            alt="Logo"
+            class="w-10 h-10 rounded-xl object-contain bg-slate-50 p-1 border border-slate-200 shrink-0"
+            onerror="this.onerror=null; this.src='https://placehold.co/80x80/059669/ffffff?text=MI';"
+          />
+          <div class="min-w-0">
+            <h2 id="headerSubject" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Mata Pelajaran</h2>
+            <p id="headerStudentName" class="text-xs text-slate-500 truncate">Nama Peserta &bull; Kelas VI &bull; Wali Kelas: Suriati I Masi, S.Pd.I</p>
+          </div>
+        </div>
+
+        <!-- Timer & Tombol Daftar Soal Mobile -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Indikator Pelanggaran -->
+          <div id="violationBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold" title="Jumlah Pindah Tab">
+            <i class="fa-solid fa-eye-slash"></i>
+            <span>Peringatan: <span id="violationCountHeader">0</span></span>
+          </div>
+
+          <!-- Countdown Timer -->
+          <div id="timerBox" class="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-slate-900 text-white font-mono text-sm sm:text-base font-bold shadow-xs">
+            <i class="fa-regular fa-clock text-emerald-400"></i>
+            <span id="timerDisplay">60:00</span>
+          </div>
+
+          <!-- Toggle Drawer Nomor Soal di Mobile -->
+          <button
+            type="button"
+            id="toggleNavDrawerBtn"
+            class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm flex items-center gap-1.5"
+            aria-label="Navigasi Nomor Soal"
+          >
+            <i class="fa-solid fa-grip"></i>
+            <span class="hidden sm:inline text-xs">Nomor</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama Ujian: Area Soal (Kiri) & Navigasi Nomor (Kanan) -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Kolom Kiri: Kartu Soal -->
+      <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/90 flex flex-col min-h-[460px]">
+        <!-- Sub-header Nomor & Tipe Soal -->
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 rounded-t-2xl">
+          <div class="flex items-center gap-2.5">
+            <span class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold text-sm">
+              Soal No. <span id="currentQuestionNumber">1</span> <span class="font-normal opacity-85">/ <span id="totalQuestionsCount">0</span></span>
+            </span>
+            <span id="questionTypeBadge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">
+              Pilihan Ganda
+            </span>
+          </div>
+
+          <!-- Kontrol Ukuran Font -->
+          <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1 text-xs">
+            <span class="text-slate-400 px-1.5">Teks:</span>
+            <button type="button" onclick="setFontSize('text-sm')" class="px-2 py-0.5 rounded hover:bg-slate-100 font-medium">A-</button>
+            <button type="button" onclick="setFontSize('text-base')" class="px-2 py-0.5 rounded bg-slate-100 font-bold">A</button>
+            <button type="button" onclick="setFontSize('text-lg')" class="px-2 py-0.5 rounded hover:bg-slate-100 font-extrabold">A+</button>
+          </div>
+        </div>
+
+        <!-- Isi Pertanyaan & Input Jawaban Dinamis -->
+        <div id="questionContainer" class="p-5 sm:p-7 flex-1 text-base leading-relaxed space-y-6">
+          <!-- Konten soal dirender lewat JavaScript -->
+        </div>
+
+        <!-- Footer Navigasi Sebelumnya / Ragu-ragu / Selanjutnya -->
+        <div class="px-5 py-4 border-t border-slate-200 bg-slate-50/80 rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            id="prevBtn"
+            class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-sm flex items-center gap-2 transition"
+          >
+            <i class="fa-solid fa-chevron-left"></i>
+            <span>Sebelumnya</span>
+          </button>
+
+          <!-- Tombol Ragu-ragu -->
+          <label class="cursor-pointer select-none inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200/80 border border-amber-300 text-amber-900 font-semibold text-sm transition">
+            <input type="checkbox" id="doubtCheckbox" class="w-4 h-4 accent-amber-600 rounded cursor-pointer" />
+            <span>Ragu-ragu</span>
+          </label>
+
+          <button
+            type="button"
+            id="nextBtn"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center gap-2 shadow-xs transition"
+          >
+            <span>Selanjutnya</span>
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- Kolom Kanan: Panel Navigasi Nomor Soal (Desktop Sticky + Mobile Drawer) -->
+      <aside id="navPanelBackdrop" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:static lg:block lg:bg-transparent lg:backdrop-blur-none lg:col-span-4">
+        <div id="navPanelCard" class="bg-white w-80 max-w-[88vw] lg:w-full h-full lg:h-auto ml-auto lg:ml-0 lg:rounded-2xl shadow-xl lg:shadow-sm border-l lg:border border-slate-200 p-5 flex flex-col justify-between lg:sticky lg:top-20">
+          <div>
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+              <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-table-cells text-emerald-600"></i>
+                <span>Navigasi Nomor Soal</span>
+              </h3>
+              <button type="button" id="closeNavDrawerBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                <i class="fa-solid fa-xmark text-lg"></i>
+              </button>
+            </div>
+
+            <!-- Keterangan Warna -->
+            <div class="grid grid-cols-3 gap-2 text-[11px] font-medium text-slate-600 mb-4 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded bg-emerald-500 shrink-0"></span>
+                <span>Terjawab</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded bg-amber-400 shrink-0"></span>
+                <span>Ragu-ragu</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded bg-slate-200 shrink-0"></span>
+                <span>Kosong</span>
+              </div>
+            </div>
+
+            <!-- Grid Tombol Nomor -->
+            <div id="questionGrid" class="grid grid-cols-5 gap-2 max-h-[50vh] overflow-y-auto pr-1">
+              <!-- Tombol nomor di-generate via JS -->
+            </div>
+          </div>
+
+          <!-- Ringkasan Progres & Tombol Kumpulkan -->
+          <div class="mt-6 pt-4 border-t border-slate-200 space-y-3">
+            <div class="flex justify-between text-xs font-semibold text-slate-600">
+              <span>Progres Pengerjaan:</span>
+              <span id="progressSummaryText" class="text-emerald-700">0 / 0 Terjawab</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="progressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <button
+              type="button"
+              id="finishExamBtn"
+              class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md shadow-rose-600/20 transition flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Kumpulkan Ujian</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 3: HALAMAN SELESAI & HASIL ==================== -->
+  <main id="resultView" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-xl bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-7 text-center text-white">
+        <div class="w-16 h-16 mx-auto rounded-full bg-white/20 flex items-center justify-center text-3xl mb-3">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold">Ujian Berhasil Dikumpulkan!</h2>
+        <p class="text-emerald-100 text-sm mt-1">MIS Muhammadiyah Iloponu &bull; ASAS Ganjil 2026/2027</p>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Status Pengiriman ke Spreadsheet -->
+        <div id="syncResultBanner" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <i id="syncResultIcon" class="fa-solid fa-cloud-arrow-up text-base text-emerald-600"></i>
+            <span id="syncResultText" class="font-medium">Data jawaban berhasil tersimpan ke server Spreadsheet guru.</span>
+          </div>
+          <button type="button" id="retrySyncBtn" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold shrink-0">
+            Kirim Ulang
+          </button>
+        </div>
+
+        <!-- Identitas Peserta -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2.5 text-sm">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Nama Peserta</span>
+            <span id="resStudentName" class="font-bold text-slate-900 text-right">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Mata Pelajaran</span>
+            <span id="resSubject" class="font-bold text-emerald-700 text-right">-</span>
+          </div>
+          <div class="flex justify-between gap-4">
+            <span class="text-slate-500 shrink-0">Wali Kelas</span>
+            <span id="resHomeroomTeacher" class="font-semibold text-slate-800 text-right">Suriati I Masi, S.Pd.I</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Durasi Pengerjaan</span>
+            <span id="resDuration" class="font-semibold text-slate-800">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Catatan Pindah Tab</span>
+            <span id="resViolations" class="font-semibold text-slate-800">0 kali</span>
+          </div>
+        </div>
+
+        <!-- Kartu Skor Objektif -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-center">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Nilai Soal Objektif</p>
+            <p id="resObjectiveScore" class="text-4xl font-black text-emerald-700 mt-1">0</p>
+            <p class="text-[11px] text-emerald-600 mt-1">Skala 0 &ndash; 100</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-center text-xs space-y-1.5 text-slate-600">
+            <p class="font-bold text-slate-800 text-sm">Rincian Jawaban:</p>
+            <p>&bull; Soal Objektif Benar: <strong id="resCorrectCount" class="text-emerald-700">0</strong> dari <strong id="resTotalObj">0</strong></p>
+            <p>&bull; Soal Uraian/Esai: <strong id="resEssayCount" class="text-indigo-700">0</strong> butir (dikoreksi guru)</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="backToHomeBtn"
+          class="w-full py-3.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition flex items-center justify-center gap-2"
+        >
+          <i class="fa-solid fa-house"></i>
+          <span>Kembali ke Halaman Awal</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== SCRIPT APLIKASI CBT ==================== -->
+  <script>
+    /**
+     * ============================================================================
+     * KONFIGURASI BACKEND GOOGLE APPS SCRIPT (GAS)
+     * ============================================================================
+     * Ganti nilai konstanta GAS_URL di bawah ini dengan URL Web App Google Apps Script
+     * yang telah di-deploy (akses: Anyone / Siapa saja).
+     */
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxgurnOg5PwLMioijredMHPL6sEdvrBMJRJigPVZTB3hoxq6tYiF2LfidDTlsGBYhk9/exec";
+
+    // Alokasi waktu ujian dalam detik (60 menit = 3600 detik)
+    const EXAM_DURATION_SECONDS = 60 * 60;
+
+    // Identitas Wali Kelas VI / Fase C
+    const HOMEROOM_TEACHER = "Suriati I Masi, S.Pd.I";
+
+    // Daftar 13 Mata Pelajaran Resmi ASAS Ganjil 2026/2027 Kelas VI / Fase C
+    const DEFAULT_SUBJECTS = [
+      "Pendidikan Pancasila",
+      "Akidah Akhlak",
+      "Bahasa Indonesia",
+      "Al-Qur'an Hadits",
+      "IPAS",
+      "Bahasa Inggris",
+      "Seni Rupa",
+      "Matematika",
+      "Bahasa Arab",
+      "Mulok",
+      "Fiqih",
+      "SKI",
+      "ISMUBA"
+    ];
+
+    // Daftar Cadangan Nama Siswa Kelas VI (digunakan jika GAS_URL belum diatur / offline)
+    const FALLBACK_STUDENTS = [
+      "AYISA MANOPO",
+      "SRI PURNAMA MADINA",
+      "MOHAMAD NAZLIM POU",
+      "GIBRAN ALFIRANSYAH S. USMAN",
+      "AMIRA PUTRI BARUADI",
+      "ALZENA LUCRETIA PALOWA",
+      "MOHAMAD ALFARIQ MIOLO",
+      "NIZAM TALIB",
+      "ADITYA SAPUTRA AMATILA",
+      "MOHAMAD AGIL PATEDA",
+      "FATMAH R. AJIRIA",
+      "FATMAWATI K. DJAFAR",
+      "PUTRA RONI HASAN",
+      "MOHAMAD TAUFIK TJAO",
+      "AMELIA MOOTALU",
+      "MOH. RAVLI KOROMPOT",
+      "MUHAMMAD ZIDAN SAPUTRAM RAUF",
+      "NATASYA PUTRI"
+    ];
+
+    /**
+     * ============================================================================
+     * BANK SOAL ASAS GANJIL 2026/2027 - KELAS VI / FASE C
+     * FORMAT: 20 PILIHAN GANDA (PG) + 5 ISIAN SINGKAT + KUNCI JAWABAN
+     * ============================================================================
+     */
+    const QUESTION_BANK = {
+      "Pendidikan Pancasila": [
+        { id: "pp-1", type: "pg", question: "Sila pertama Pancasila menjiwai sila-sila lainnya. Contoh penerapan hubungan sila pertama dan kedua di sekolah adalah...", options: ["Menghormati teman yang beribadah dan membantu teman yang tertimpa musibah tanpa membedakan agama", "Mengikuti pemilihan ketua kelas dengan tertib", "Membeli produk kerajinan lokal", "Melaksanakan piket kelas sesuai jadwal"], answer: 0 },
+        { id: "pp-2", type: "pg", question: "Sikap yang mencerminkan pengamalan sila ketiga Pancasila di lingkungan masyarakat adalah...", options: ["Mengutamakan kepentingan pribadi", "Mengikuti kerja bakti membersihkan lingkungan dengan rukun", "Memaksakan kehendak saat rapat RT", "Memilih-milih teman berdasarkan suku"], answer: 1 },
+        { id: "pp-3", type: "pg", question: "Dalam musyawarah kelas, usulan Andi tidak diterima oleh mayoritas teman. Sikap Andi seharusnya...", options: ["Meninggalkan ruang kelas dengan marah", "Menolak melaksanakan hasil keputusan", "Menerima keputusan bersama dengan lapang dada", "Mengajak teman lain memprotes ketua kelas"], answer: 2 },
+        { id: "pp-4", type: "pg", question: "Norma yang bersumber dari hati nurani manusia tentang baik dan buruknya suatu perbuatan disebut norma...", options: ["Hukum", "Kesopanan", "Agama", "Kesusilaan"], answer: 3 },
+        { id: "pp-5", type: "pg", question: "Sanksi bagi pelanggar norma hukum bersifat tegas dan memaksa karena diatur oleh...", options: ["Adat istiadat setempat", "Peraturan perundang-undangan negara", "Kesepakatan teman sebaya", "Perasaan bersalah dalam hati"], answer: 1 },
+        { id: "pp-6", type: "pg", question: "Contoh pelaksanaan hak anak di lingkungan rumah adalah...", options: ["Membantu orang tua mencuci piring", "Mendapatkan kasih sayang, perlindungan, dan pendidikan dari orang tua", "Merapikan tempat tidur setiap pagi", "Mematuhi nasihat ayah dan ibu"], answer: 1 },
+        { id: "pp-7", type: "pg", question: "Kewajiban utama seorang pelajar di madrasah adalah...", options: ["Mendapatkan nilai bagus tanpa belajar", "Belajar dengan sungguh-sungguh dan menaati tata tertib madrasah", "Menggunakan fasilitas sekolah sesuka hati", "Pulang lebih awal sebelum bel berbunyi"], answer: 1 },
+        { id: "pp-8", type: "pg", question: "Keberagaman suku, budaya, dan bahasa di Indonesia merupakan kekayaan bangsa yang harus disikapi dengan...", options: ["Saling menghargai dan menjaga persatuan", "Menganggap suku sendiri paling unggul", "Menghindari interaksi dengan daerah lain", "Menyeragamkan semua adat daerah"], answer: 0 },
+        { id: "pp-9", type: "pg", question: "Simbol rantai emas pada perisai burung Garuda Pancasila melambangkan sila...", options: ["Pertama", "Kedua", "Ketiga", "Keempat"], answer: 1 },
+        { id: "pp-10", type: "pg", question: "Mata rantai berbentuk persegi pada simbol sila kedua melambangkan...", options: ["Perempuan", "Laki-laki", "Anak-anak", "Orang tua"], answer: 1 },
+        { id: "pp-11", type: "pg", question: "Contoh penerapan nilai keadilan sosial dalam kehidupan sehari-hari adalah...", options: ["Bersikap boros saat jajan", "Menghargai hasil karya orang lain dan gemar menabung", "Membeda-bedakan perlakuan terhadap teman", "Mengambil hak milik orang lain"], answer: 1 },
+        { id: "pp-12", type: "pg", question: "Jika melihat teman membuang sampah sembarangan di halaman sekolah, tindakan yang tepat adalah...", options: ["Membiarkannya saja", "Menegurnya dengan bahasa yang sopan dan mengajak membuang ke tempat sampah", "Ikut membuang sampah di tempat tersebut", "Memarahinya di depan banyak orang"], answer: 1 },
+        { id: "pp-13", type: "pg", question: "Keputusan yang diambil melalui musyawarah harus dapat dipertanggungjawabkan secara moral kepada...", options: ["Ketua kelas saja", "Tuhan Yang Maha Esa dan seluruh anggota", "Teman dekat saja", "Diri sendiri"], answer: 1 },
+        { id: "pp-14", type: "pg", question: "Pancasila sebagai dasar negara tercantum secara sah dalam Pembukaan UUD 1945 alinea...", options: ["Pertama", "Kedua", "Ketiga", "Keempat"], answer: 3 },
+        { id: "pp-15", type: "pg", question: "Menghormati orang yang lebih tua dan bertutur kata lembut merupakan contoh pengamalan norma...", options: ["Hukum", "Kesopanan", "Ekonomi", "Teknologi"], answer: 1 },
+        { id: "pp-16", type: "pg", question: "Manfaat membiasakan gotong royong di lingkungan sekolah adalah...", options: ["Pekerjaan menjadi lebih berat", "Pekerjaan cepat selesai dan mempererat persaudaraan", "Menimbulkan persaingan antar siswa", "Mengurangi waktu istirahat"], answer: 1 },
+        { id: "pp-17", type: "pg", question: "Hak dan kewajiban harus dilaksanakan secara...", options: ["Mendahulukan hak baru kewajiban", "Seimbang dan penuh tanggung jawab", "Mengutamakan kewajiban orang lain", "Sesuai keinginan pribadi"], answer: 1 },
+        { id: "pp-18", type: "pg", question: "Contoh sikap cinta tanah air bagi siswa kelas VI adalah...", options: ["Malas mengikuti upacara bendera", "Bangga menggunakan produk buatan dalam negeri dan rajin belajar", "Lebih menyukai budaya asing daripada budaya sendiri", "Merusak fasilitas umum"], answer: 1 },
+        { id: "pp-19", type: "pg", question: "Lembaga negara yang berwenang membuat undang-undang bersama Presiden adalah...", options: ["DPR", "BPK", "MA", "MK"], answer: 0 },
+        { id: "pp-20", type: "pg", question: "Persatuan dan kesatuan bangsa Indonesia dapat terwujud apabila seluruh warga negara mengamalkan semboyan...", options: ["Tut Wuri Handayani", "Bhinneka Tunggal Ika", "Ing Ngarsa Sung Tuladha", "Rawe-Rawe Rantas"], answer: 1 },
+        { id: "pp-21", type: "isian", question: "Semboyan negara Indonesia yang tertulis pada pita burung Garuda Pancasila adalah...", answer: ["Bhinneka Tunggal Ika", "Bhineka Tunggal Ika"] },
+        { id: "pp-22", type: "isian", question: "Dasar negara Republik Indonesia adalah...", answer: ["Pancasila"] },
+        { id: "pp-23", type: "isian", question: "Lambang sila keempat Pancasila adalah kepala...", answer: ["banteng"] },
+        { id: "pp-24", type: "isian", question: "Sesuatu yang harus kita kerjakan dengan penuh tanggung jawab disebut...", answer: ["kewajiban"] },
+        { id: "pp-25", type: "isian", question: "Pengambilan keputusan bersama secara damai untuk mencapai kesepakatan disebut...", answer: ["musyawarah", "musyawarah mufakat"] }
+      ],
+
+      "Akidah Akhlak": [
+        { id: "aa-1", type: "pg", question: "Arti dari kalimat tayyibah Astaghfirullahal 'azhim adalah...", options: ["Segala puji bagi Allah", "Aku memohon ampun kepada Allah Yang Maha Agung", "Maha Suci Allah", "Allah Maha Besar"], answer: 1 },
+        { id: "aa-2", type: "pg", question: "Waktu yang paling tepat mengucapkan kalimat istighfar adalah ketika...", options: ["Mendapatkan hadiah", "Melakukan kesalahan atau kekhilafan", "Melihat pemandangan indah", "Memulai perjalanan"], answer: 1 },
+        { id: "aa-3", type: "pg", question: "Asmaul Husna Al-Ghaffar memiliki arti Allah Maha...", options: ["Pengampun", "Pencipta", "Pemelihara", "Bijaksana"], answer: 0 },
+        { id: "aa-4", type: "pg", question: "Perbedaan antara Al-Ghaffar dan Al-'Afuww adalah Al-'Afuww berarti Allah Maha...", options: ["Menghapuskan dosa hingga tidak berbekas", "Memberi rezeki", "Menghidupkan makhluk", "Mendengar doa"], answer: 0 },
+        { id: "aa-5", type: "pg", question: "Perilaku yang mencerminkan meneladani sifat Al-'Afuww dalam pergaulan sehari-hari adalah...", options: ["Membalas kejahatan dengan kejahatan", "Mudah memaafkan kesalahan teman tanpa menyimpan dendam", "Menceritakan keburukan orang lain", "Bersikap sombong saat menang"], answer: 1 },
+        { id: "aa-6", type: "pg", question: "Ketetapan Allah SWT sejak zaman azali sebelum makhluk diciptakan disebut...", options: ["Qadar", "Qada", "Ikhtiar", "Tawakal"], answer: 1 },
+        { id: "aa-7", type: "pg", question: "Perwujudan atau kenyataan dari ketetapan Allah SWT yang terjadi pada makhluk disebut...", options: ["Qada", "Qadar", "Sabar", "Syukur"], answer: 1 },
+        { id: "aa-8", type: "pg", question: "Beriman kepada Qada dan Qadar merupakan rukun iman yang ke-...", options: ["Empat", "Lima", "Enam", "Tiga"], answer: 2 },
+        { id: "aa-9", type: "pg", question: "Takdir yang masih dapat diubah dengan doa dan usaha sungguh-sungguh disebut takdir...", options: ["Mubram", "Mu'allaq", "Azali", "Mutlak"], answer: 1 },
+        { id: "aa-10", type: "pg", question: "Kematian, jenis kelamin, dan terjadinya hari kiamat merupakan contoh takdir...", options: ["Mu'allaq", "Mubram", "Ikhtiari", "Sementara"], answer: 1 },
+        { id: "aa-11", type: "pg", question: "Sikap berserah diri kepada Allah SWT setelah melakukan usaha maksimal disebut...", options: ["Qana'ah", "Tawakal", "Takabur", "Riya"], answer: 1 },
+        { id: "aa-12", type: "pg", question: "Menerima dengan rela dan merasa cukup atas segala pemberian Allah SWT disebut...", options: ["Qana'ah", "Tamak", "Bakhil", "Hasad"], answer: 0 },
+        { id: "aa-13", type: "pg", question: "Sifat tercela merasa diri lebih hebat dan merendahkan orang lain disebut...", options: ["Tawadhu", "Takabur", "Ikhlas", "Amanah"], answer: 1 },
+        { id: "aa-14", type: "pg", question: "Nabi Muhammad SAW mengajarkan umatnya untuk beristighfar dalam sehari minimal sebanyak...", options: ["10 kali", "25 kali", "70 hingga 100 kali", "5 kali"], answer: 2 },
+        { id: "aa-15", type: "pg", question: "Hikmah beriman kepada Qada dan Qadar bagi seorang pelajar adalah...", options: ["Malas belajar karena nilai sudah ditentukan", "Rajin belajar, berdoa, dan tidak mudah putus asa", "Sombong jika mendapat juara", "Menyalahkan orang lain saat gagal"], answer: 1 },
+        { id: "aa-16", type: "pg", question: "Lawan dari sifat pemaaf adalah...", options: ["Penyantun", "Pendendam", "Dermawan", "Jujur"], answer: 1 },
+        { id: "aa-17", type: "pg", question: "Bertaubat yang sungguh-sungguh dan berjanji tidak mengulangi dosa lagi disebut taubat...", options: ["Nasuha", "Sementara", "Lisan", "Biasa"], answer: 0 },
+        { id: "aa-18", type: "pg", question: "Salah satu syarat diterimanya taubat atas kesalahan kepada sesama manusia adalah...", options: ["Cukup berdiam diri", "Meminta maaf dan mengembalikan haknya", "Menyembunyikan kesalahan", "Menunggu hingga lupa"], answer: 1 },
+        { id: "aa-19", type: "pg", question: "Manusia yang paling mulia di sisi Allah SWT adalah yang paling...", options: ["Kaya hartanya", "Tinggi jabatannya", "Bertakwa", "Banyak pengikutnya"], answer: 2 },
+        { id: "aa-20", type: "pg", question: "Membiasakan membaca istighfar dapat membuat hati menjadi...", options: ["Gelisah dan takut", "Tenang dan lapang", "Marah dan kecewa", "Ragu-ragu"], answer: 1 },
+        { id: "aa-21", type: "isian", question: "Asmaul Husna Al-Ghaffar artinya Allah Maha...", answer: ["Pengampun", "Maha Pengampun"] },
+        { id: "aa-22", type: "isian", question: "Usaha sungguh-sungguh manusia untuk mencapai sesuatu yang diinginkan disebut...", answer: ["ikhtiar"] },
+        { id: "aa-23", type: "isian", question: "Takdir Allah yang tidak dapat diubah oleh manusia disebut takdir...", answer: ["mubram"] },
+        { id: "aa-24", type: "isian", question: "Rukun iman yang keenam adalah beriman kepada...", answer: ["qada dan qadar", "qadha dan qadar"] },
+        { id: "aa-25", type: "isian", question: "Lafal kalimat tayyibah istighfar adalah...", answer: ["Astaghfirullahal 'azhim", "Astaghfirullah", "Astaghfirullahaladzim"] }
+      ],
+
+      "Bahasa Indonesia": [
+        { id: "bi-1", type: "pg", question: "Gagasan utama yang menjadi dasar pengembangan sebuah paragraf disebut...", options: ["Kalimat penjelas", "Ide pokok", "Kesimpulan", "Judul bacaan"], answer: 1 },
+        { id: "bi-2", type: "pg", question: "Paragraf yang kalimat utamanya terletak di awal paragraf disebut paragraf...", options: ["Induktif", "Deduktif", "Campuran", "Naratif"], answer: 1 },
+        { id: "bi-3", type: "pg", question: "Kalimat berikut yang menggunakan majas personifikasi adalah...", options: ["Suaranya menggelegar membelah angkasa", "Angin malam berbisik lembut membelai dedaunan", "Wajahnya bersinar bagai bulan purnama", "Ia menjadi bintang kelas tahun ini"], answer: 1 },
+        { id: "bi-4", type: "pg", question: "Teks yang berisi laporan berdasarkan hasil pengamatan langsung terhadap suatu objek disebut teks...", options: ["Laporan hasil pengamatan", "Puisi rakyat", "Cerita fiksi", "Pantun nasihat"], answer: 0 },
+        { id: "bi-5", type: "pg", question: "Ciri bahasa yang digunakan dalam surat resmi adalah...", options: ["Bahasa gaul sehari-hari", "Bahasa baku, jelas, dan sopan", "Bahasa kiasan dan puitis", "Singkatan tidak resmi"], answer: 1 },
+        { id: "bi-6", type: "pg", question: "Bagian paling atas pada surat resmi yang memuat nama dan alamat instansi disebut...", options: ["Salam pembuka", "Kop surat (kepala surat)", "Tembusan", "Lampiran"], answer: 1 },
+        { id: "bi-7", type: "pg", question: "Lembar isian yang digunakan untuk mendaftar suatu kegiatan atau keanggotaan disebut...", options: ["Kwitansi", "Formulir", "Wesel pos", "Brosur"], answer: 1 },
+        { id: "bi-8", type: "pg", question: "Data yang harus diisi pada bagian 'Tempat, Tanggal Lahir' dalam formulir yang benar adalah...", options: ["Gorontalo, 12 Mei 2014", "Jalan Merdeka No. 10", "MIS Muhammadiyah Iloponu", "Islam"], answer: 0 },
+        { id: "bi-9", type: "pg", question: "Pesan moral yang ingin disampaikan pengarang kepada pembaca melalui cerita disebut...", options: ["Alur", "Amanat", "Latar", "Tokoh"], answer: 1 },
+        { id: "bi-10", type: "pg", question: "Keterangan mengenai waktu, tempat, dan suasana terjadinya peristiwa dalam cerita disebut...", options: ["Tema", "Latar (setting)", "Sudut pandang", "Watak"], answer: 1 },
+        { id: "bi-11", type: "pg", question: "Sinonim dari kata 'kolaborasi' adalah...", options: ["Persaingan", "Kerja sama", "Perbedaan", "Perdebatan"], answer: 1 },
+        { id: "bi-12", type: "pg", question: "Antonim dari kata 'optimis' adalah...", options: ["Percaya diri", "Pesimis", "Semangat", "Gembira"], answer: 1 },
+        { id: "bi-13", type: "pg", question: "Penulisan kata baku yang tepat di bawah ini adalah...", options: ["Apotik", "Apotek", "Nafas", "Aktifitas"], answer: 1 },
+        { id: "bi-14", type: "pg", question: "Kata tanya yang digunakan untuk menanyakan alasan atau sebab terjadinya suatu peristiwa adalah...", options: ["Di mana", "Mengapa", "Kapan", "Siapa"], answer: 1 },
+        { id: "bi-15", type: "pg", question: "Ringkasan isi bacaan yang ditulis secara singkat dan padat disebut...", options: ["Ikhtisar / Rangkuman", "Daftar pustaka", "Kata pengantar", "Glosarium"], answer: 0 },
+        { id: "bi-16", type: "pg", question: "Wawancara dilakukan oleh pewawancara untuk memperoleh informasi dari...", options: ["Pembaca", "Narasumber", "Penulis", "Penerbit"], answer: 1 },
+        { id: "bi-17", type: "pg", question: "Hal pertama yang harus dilakukan sebelum melakukan wawancara adalah...", options: ["Menyusun daftar pertanyaan", "Mencetak hasil wawancara", "Membuat sampul buku", "Menghafal kamus"], answer: 0 },
+        { id: "bi-18", type: "pg", question: "Tanda baca yang digunakan di akhir kalimat perintah atau seruan adalah...", options: ["Tanda tanya (?)", "Tanda seru (!)", "Tanda koma (,)", "Tanda titik dua (:)"], answer: 1 },
+        { id: "bi-19", type: "pg", question: "Kalimat berikut yang merupakan kalimat efektif adalah...", options: ["Para siswa-siswa sedang belajar di kelas", "Para siswa sedang belajar di kelas", "Semua murid-murid berkumpul di lapangan", "Banyak orang-orang hadir di acara itu"], answer: 1 },
+        { id: "bi-20", type: "pg", question: "Catatan singkat mengenai riwayat pendidikan dan pengalaman seseorang disebut...", options: ["Daftar riwayat hidup", "Surat izin", "Undangan resmi", "Pengumuman"], answer: 0 },
+        { id: "bi-21", type: "isian", question: "Orang yang memberikan informasi saat kegiatan wawancara disebut...", answer: ["narasumber"] },
+        { id: "bi-22", type: "isian", question: "Paragraf yang kalimat utamanya berada di akhir paragraf disebut paragraf...", answer: ["induktif"] },
+        { id: "bi-23", type: "isian", question: "Bentuk baku dari kata 'praktek' adalah...", answer: ["praktik"] },
+        { id: "bi-24", type: "isian", question: "Tokoh yang memiliki watak baik dan menjadi panutan dalam cerita disebut tokoh...", answer: ["protagonis"] },
+        { id: "bi-25", type: "isian", question: "Persamaan makna kata dalam bahasa Indonesia disebut...", answer: ["sinonim"] }
+      ],
+
+      "Al-Qur'an Hadits": [
+        { id: "qh-1", type: "pg", question: "Surah Ad-Dhuha diturunkan di kota Makkah sehingga tergolong surah...", options: ["Madaniyah", "Makkiyah", "Misriyah", "Yamaniyah"], answer: 1 },
+        { id: "qh-2", type: "pg", question: "Jumlah ayat dalam Surah Ad-Dhuha adalah...", options: ["9 ayat", "10 ayat", "11 ayat", "12 ayat"], answer: 2 },
+        { id: "qh-3", type: "pg", question: "Lafal 'وَالضُّحٰى' artinya adalah...", options: ["Demi malam", "Demi waktu duha", "Demi masa", "Demi fajar"], answer: 1 },
+        { id: "qh-4", type: "pg", question: "Dalam Surah Ad-Dhuha ayat 9, Allah SWT melarang kita berbuat sewenang-wenang terhadap...", options: ["Tetangga", "Anak yatim", "Teman sebaya", "Pedagang"], answer: 1 },
+        { id: "qh-5", type: "pg", question: "Terhadap orang yang meminta-minta, Surah Ad-Dhuha ayat 10 mengajarkan agar kita tidak...", options: ["Memberinya", "Menghardiknya", "Menyapanya", "Mendoakannya"], answer: 1 },
+        { id: "qh-6", type: "pg", question: "Perintah Allah SWT pada ayat terakhir Surah Ad-Dhuha adalah...", options: ["Menyembunyikan nikmat", "Menyebut-nyebut (mensyukuri) nikmat Tuhanmu", "Menghitung harta", "Bepergian jauh"], answer: 1 },
+        { id: "qh-7", type: "pg", question: "Surah Al-Insyirah terdiri atas ... ayat.", options: ["6", "7", "8", "9"], answer: 2 },
+        { id: "qh-8", type: "pg", question: "Pesan utama dalam Surah Al-Insyirah ayat 5 dan 6 adalah...", options: ["Sesudah kesulitan pasti ada kemudahan", "Perintah melaksanakan haji", "Larangan berbuat riba", "Kisah pasukan bergajah"], answer: 0 },
+        { id: "qh-9", type: "pg", question: "Apabila telah selesai dari suatu urusan, Surah Al-Insyirah ayat 7 memerintahkan kita untuk...", options: ["Bermalas-malasan", "Tetap bekerja keras untuk urusan yang lain", "Tidur sepanjang hari", "Berhenti berusaha"], answer: 1 },
+        { id: "qh-10", type: "pg", question: "Hadits tentang keutamaan memberi diriwayatkan oleh...", options: ["Bukhari dan Muslim", "Abu Dawud saja", "Ibnu Majah saja", "An-Nasa'i saja"], answer: 0 },
+        { id: "qh-11", type: "pg", question: "Arti dari potongan hadits 'Al-yadul 'ulya' adalah...", options: ["Tangan di bawah", "Tangan di atas", "Tangan kanan", "Tangan kiri"], answer: 1 },
+        { id: "qh-12", type: "pg", question: "Maksud dari 'tangan di atas lebih baik daripada tangan di bawah' adalah...", options: ["Orang yang memberi lebih mulia daripada orang yang meminta", "Orang tinggi lebih baik dari orang pendek", "Mengangkat tangan saat berdoa", "Bekerja di gedung tinggi"], answer: 0 },
+        { id: "qh-13", type: "pg", question: "Hukum bacaan apabila nun sukun (نْ) bertemu dengan huruf ba (ب) disebut...", options: ["Izhar Halqi", "Iqlab", "Idgham Bilaghunnah", "Ikhfa Haqiqi"], answer: 1 },
+        { id: "qh-14", type: "pg", question: "Jumlah huruf Izhar Halqi ada...", options: ["4", "5", "6", "15"], answer: 2 },
+        { id: "qh-15", type: "pg", question: "Huruf-huruf Idgham Bighunnah terkumpul dalam lafal...", options: ["يَنْمُوْ", "لَرْ", "بَجَدٍ", "قُطْبُ"], answer: 0 },
+        { id: "qh-16", type: "pg", question: "Cara membaca hukum bacaan Izhar Halqi adalah...", options: ["Dengung", "Jelas tanpa dengung", "Samar-samar", "Memantul"], answer: 1 },
+        { id: "qh-17", type: "pg", question: "Surah Ad-Dhuha berada pada urutan ke-... dalam Al-Qur'an.", options: ["92", "93", "94", "95"], answer: 1 },
+        { id: "qh-18", type: "pg", question: "Ketika Nabi Muhammad SAW bersedih karena wahyu sempat terhenti, Allah menurunkan Surah...", options: ["Al-Fatihah", "Ad-Dhuha", "Al-Kautsar", "Al-Ikhlas"], answer: 1 },
+        { id: "qh-19", type: "pg", question: "Salah satu bentuk mengamalkan kandungan hadits tentang keutamaan memberi di sekolah adalah...", options: ["Menyisihkan uang jajan untuk infak dan sedekah", "Meminta uang jajan teman", "Menyembunyikan alat tulis teman", "Jajan berlebihan"], answer: 0 },
+        { id: "qh-20", type: "pg", question: "Hanya kepada Allah SWT kita harus berharap dan memohon pertolongan. Hal ini sesuai dengan ayat terakhir Surah...", options: ["Al-Insyirah", "Al-Fil", "Quraisy", "Al-Lahab"], answer: 0 },
+        { id: "qh-21", type: "isian", question: "Surah Ad-Dhuha terdiri atas ... ayat.", answer: ["11", "sebelas"] },
+        { id: "qh-22", type: "isian", question: "Arti dari kata 'Ad-Dhuha' adalah waktu...", answer: ["duha", "pagi", "matahari naik sepenggalah"] },
+        { id: "qh-23", type: "isian", question: "Menurut hadits Nabi SAW, tangan di atas lebih baik daripada tangan di...", answer: ["bawah"] },
+        { id: "qh-24", type: "isian", question: "Hukum bacaan nun sukun bertemu huruf mim (م) adalah Idgham...", answer: ["Bighunnah"] },
+        { id: "qh-25", type: "isian", question: "Surah Al-Insyirah artinya melapangkan...", answer: ["dada"] }
+      ],
+
+      "IPAS": [
+        { id: "ipas-1", type: "pg", question: "Alat gerak aktif pada manusia adalah...", options: ["Tulang", "Otot", "Sendi", "Kulit"], answer: 1 },
+        { id: "ipas-2", type: "pg", question: "Alat gerak pasif pada tubuh manusia adalah...", options: ["Otot polos", "Rangka / Tulang", "Otot jantung", "Saraf"], answer: 1 },
+        { id: "ipas-3", type: "pg", question: "Sendi yang memungkinkan gerakan ke segala arah seperti pada bahu dan panggul disebut sendi...", options: ["Engsel", "Peluru", "Putar", "Geser"], answer: 1 },
+        { id: "ipas-4", type: "pg", question: "Sendi pada lutut dan siku yang hanya dapat digerakkan ke satu arah disebut sendi...", options: ["Pelana", "Engsel", "Putar", "Peluru"], answer: 1 },
+        { id: "ipas-5", type: "pg", question: "Kelainan tulang belakang yang melengkung ke samping kiri atau kanan disebut...", options: ["Kifosis", "Lordosis", "Skoliosis", "Osteoporosis"], answer: 2 },
+        { id: "ipas-6", type: "pg", question: "Penyakit pengeroposan tulang akibat kekurangan kalsium disebut...", options: ["Osteoporosis", "Rakitis", "Rematik", "Kram"], answer: 0 },
+        { id: "ipas-7", type: "pg", question: "Bangsa Eropa pertama yang datang ke Nusantara untuk mencari rempah-rempah adalah bangsa...", options: ["Belanda", "Portugis", "Inggris", "Jepang"], answer: 1 },
+        { id: "ipas-8", type: "pg", question: "Semboyan kedatangan bangsa Barat ke Indonesia adalah 3G, yaitu Gold, Glory, dan...", options: ["Gospel", "Global", "Garden", "Government"], answer: 0 },
+        { id: "ipas-9", type: "pg", question: "Peristiwa bersejarah pembacaan teks Proklamasi Kemerdekaan Indonesia terjadi pada tanggal...", options: ["17 Agustus 1945", "28 Oktober 1928", "10 November 1945", "1 Juni 1945"], answer: 0 },
+        { id: "ipas-10", type: "pg", question: "Benua terluas di permukaan Bumi adalah Benua...", options: ["Afrika", "Asia", "Amerika", "Eropa"], answer: 1 },
+        { id: "ipas-11", type: "pg", question: "Benua yang seluruh wilayahnya tertutup oleh lapisan es dan tidak dihuni secara permanen adalah...", options: ["Australia", "Antartika", "Eropa", "Amerika Selatan"], answer: 1 },
+        { id: "ipas-12", type: "pg", question: "Terjadinya pergantian siang dan malam merupakan akibat dari...", options: ["Revolusi Bumi", "Rotasi Bumi", "Revolusi Bulan", "Gerhana Matahari"], answer: 1 },
+        { id: "ipas-13", type: "pg", question: "Kala rotasi Bumi pada porosnya membutuhkan waktu selama...", options: ["24 jam", "30 hari", "365 hari", "12 jam"], answer: 0 },
+        { id: "ipas-14", type: "pg", question: "Planet terbesar dalam sistem tata surya kita adalah...", options: ["Saturnus", "Jupiter", "Uranus", "Neptunus"], answer: 1 },
+        { id: "ipas-15", type: "pg", question: "Planet yang dikenal memiliki cincin indah yang tersusun dari es dan debu adalah...", options: ["Mars", "Saturnus", "Venus", "Merkurius"], answer: 1 },
+        { id: "ipas-16", type: "pg", question: "Sumber energi alternatif yang digunakan oleh panel surya untuk menghasilkan listrik adalah...", options: ["Angin", "Cahaya matahari", "Air terjun", "Panas bumi"], answer: 1 },
+        { id: "ipas-17", type: "pg", question: "Contoh sumber energi fosil yang tidak dapat diperbarui adalah...", options: ["Minyak bumi dan batu bara", "Angin dan air", "Cahaya matahari", "Biogas"], answer: 0 },
+        { id: "ipas-18", type: "pg", question: "Pusat sistem tata surya yang dikelilingi oleh planet-planet adalah...", options: ["Bumi", "Matahari", "Bulan", "Bintang Utara"], answer: 1 },
+        { id: "ipas-19", type: "pg", question: "Negara di kawasan Asia Tenggara yang tidak pernah dijajah oleh bangsa Eropa adalah...", options: ["Indonesia", "Malaysia", "Thailand", "Filipina"], answer: 2 },
+        { id: "ipas-20", type: "pg", question: "Upaya menghemat energi listrik di rumah dapat dilakukan dengan cara...", options: ["Menyalakan lampu di siang hari", "Mematikan peralatan listrik yang tidak digunakan", "Membuka pintu kulkas terus-menerus", "Menyalakan televisi saat tidur"], answer: 1 },
+        { id: "ipas-21", type: "isian", question: "Tempat bertemunya dua tulang atau lebih sehingga memungkinkan terjadinya gerakan disebut...", answer: ["sendi", "persendian"] },
+        { id: "ipas-22", type: "isian", question: "Perputaran Bumi mengelilingi Matahari disebut...", answer: ["revolusi bumi", "revolusi"] },
+        { id: "ipas-23", type: "isian", question: "Planet yang paling dekat dengan Matahari adalah...", answer: ["Merkurius"] },
+        { id: "ipas-24", type: "isian", question: "Komoditas utama yang dicari bangsa-bangsa Eropa di Nusantara adalah...", answer: ["rempah-rempah", "rempah"] },
+        { id: "ipas-25", type: "isian", question: "Organisasi perhimpunan negara-negara di kawasan Asia Tenggara disebut...", answer: ["ASEAN"] }
+      ],
+
+      "Bahasa Inggris": [
+        { id: "bing-1", type: "pg", question: "Aisyah: 'What did you do yesterday?' Fatimah: 'I _____ my mother in the kitchen.'", options: ["help", "helped", "helping", "helps"], answer: 1 },
+        { id: "bing-2", type: "pg", question: "The past form (Verb 2) of the verb 'go' is...", options: ["goes", "going", "went", "gone"], answer: 2 },
+        { id: "bing-3", type: "pg", question: "We _____ football in the school yard last Sunday.", options: ["play", "played", "playing", "plays"], answer: 1 },
+        { id: "bing-4", type: "pg", question: "Which time expression is used for Simple Past Tense?", options: ["Tomorrow", "Yesterday", "Next week", "Now"], answer: 1 },
+        { id: "bing-5", type: "pg", question: "She _____ a glass of milk this morning.", options: ["drink", "drank", "drinking", "drinks"], answer: 1 },
+        { id: "bing-6", type: "pg", question: "How do you say 'Saya belajar bahasa Inggris tadi malam' in English?", options: ["I study English tonight", "I studied English last night", "I am studying English", "I will study English"], answer: 1 },
+        { id: "bing-7", type: "pg", question: "They _____ happy at the zoo two days ago.", options: ["was", "were", "is", "am"], answer: 1 },
+        { id: "bing-8", type: "pg", question: "He _____ sick yesterday, so he did not go to school.", options: ["was", "were", "are", "be"], answer: 0 },
+        { id: "bing-9", type: "pg", question: "The past form (Verb 2) of 'write' is...", options: ["writed", "wrote", "written", "writing"], answer: 1 },
+        { id: "bing-10", type: "pg", question: "Did you _____ your homework last night?", options: ["do", "did", "done", "doing"], answer: 0 },
+        { id: "bing-11", type: "pg", question: "My father _____ a new bicycle for me last month.", options: ["buy", "bought", "buying", "buys"], answer: 1 },
+        { id: "bing-12", type: "pg", question: "'Library' in Indonesian means...", options: ["Kantin", "Perpustakaan", "Lapangan", "Ruang guru"], answer: 1 },
+        { id: "bing-13", type: "pg", question: "We can borrow and read many books in the...", options: ["canteen", "library", "garden", "parking area"], answer: 1 },
+        { id: "bing-14", type: "pg", question: "The past form (Verb 2) of 'eat' is...", options: ["eated", "ate", "eaten", "eating"], answer: 1 },
+        { id: "bing-15", type: "pg", question: "Umar: '_____ did you go last holiday?' Ali: 'I went to Bali.'", options: ["Who", "Where", "When", "Why"], answer: 1 },
+        { id: "bing-16", type: "pg", question: "I _____ a movie with my family last Saturday.", options: ["watch", "watched", "watching", "watches"], answer: 1 },
+        { id: "bing-17", type: "pg", question: "The opposite of 'big' is...", options: ["large", "small", "tall", "long"], answer: 1 },
+        { id: "bing-18", type: "pg", question: "'Two days ago' in Indonesian means...", options: ["Dua hari lagi", "Dua hari yang lalu", "Besok lusa", "Hari ini"], answer: 1 },
+        { id: "bing-19", type: "pg", question: "She did not _____ to the market yesterday.", options: ["go", "went", "gone", "going"], answer: 0 },
+        { id: "bing-20", type: "pg", question: "What is the English of 'Kemarin pagi'?", options: ["Tomorrow morning", "Yesterday morning", "Last night", "This afternoon"], answer: 1 },
+        { id: "bing-21", type: "isian", question: "The past form (Verb 2) of 'visit' is...", answer: ["visited"] },
+        { id: "bing-22", type: "isian", question: "Translate into Indonesian: 'Yesterday' means...", answer: ["kemarin"] },
+        { id: "bing-23", type: "isian", question: "Complete the sentence: 'I _____ (read) a story book last night.'", answer: ["read"] },
+        { id: "bing-24", type: "isian", question: "The English word for 'Perpustakaan' is...", answer: ["library"] },
+        { id: "bing-25", type: "isian", question: "Complete with 'was' or 'were': 'My mother _____ in the garden this morning.'", answer: ["was"] }
+      ],
+
+      "Seni Rupa": [
+        { id: "sr-1", type: "pg", question: "Unsur terkecil dalam karya seni rupa adalah...", options: ["Garis", "Titik", "Bidang", "Warna"], answer: 1 },
+        { id: "sr-2", type: "pg", question: "Pertemuan beberapa garis yang membentuk area tertutup disebut...", options: ["Titik", "Bidang", "Tekstur", "Ruang"], answer: 1 },
+        { id: "sr-3", type: "pg", question: "Warna pokok yang tidak dapat dihasilkan dari campuran warna lain disebut warna...", options: ["Sekunder", "Primer", "Tersier", "Netral"], answer: 1 },
+        { id: "sr-4", type: "pg", question: "Berikut ini yang termasuk tiga warna primer adalah...", options: ["Merah, kuning, biru", "Hijau, oranye, ungu", "Hitam, putih, abu-abu", "Merah, hijau, kuning"], answer: 0 },
+        { id: "sr-5", type: "pg", question: "Campuran antara warna biru dan kuning akan menghasilkan warna...", options: ["Oranye", "Hijau", "Ungu", "Cokelat"], answer: 1 },
+        { id: "sr-6", type: "pg", question: "Campuran antara warna merah dan kuning akan menghasilkan warna...", options: ["Hijau", "Oranye (Jingga)", "Ungu", "Biru"], answer: 1 },
+        { id: "sr-7", type: "pg", question: "Nilai raba suatu permukaan benda apakah halus, kasar, atau licin disebut...", options: ["Warna", "Tekstur", "Garis", "Gelap terang"], answer: 1 },
+        { id: "sr-8", type: "pg", question: "Pengulangan unsur bentuk atau warna secara teratur dalam seni rupa disebut prinsip...", options: ["Ritme (Irama)", "Proporsi", "Kontras", "Perspektif"], answer: 0 },
+        { id: "sr-9", type: "pg", question: "Kerajinan tangan yang dibuat dengan teknik menyimpul tali-temali disebut...", options: ["Anyaman", "Makrame", "Ukiran", "Batik"], answer: 1 },
+        { id: "sr-10", type: "pg", question: "Bahan yang sering digunakan untuk membuat kerajinan makrame adalah...", options: ["Tanah liat", "Tali katun atau tali rami", "Kaca", "Logam besi"], answer: 1 },
+        { id: "sr-11", type: "pg", question: "Karya seni rupa yang hanya memiliki ukuran panjang dan lebar disebut karya seni rupa...", options: ["Satu dimensi", "Dua dimensi", "Tiga dimensi", "Empat dimensi"], answer: 1 },
+        { id: "sr-12", type: "pg", question: "Contoh karya seni rupa tiga dimensi adalah...", options: ["Lukisan", "Patung dan guci", "Foto", "Poster"], answer: 1 },
+        { id: "sr-13", type: "pg", question: "Teknik membuat karya seni dengan menyilangkan bahan seperti bambu atau daun pandan disebut...", options: ["Menganyam", "Memahat", "Mencetak", "Melukis"], answer: 0 },
+        { id: "sr-14", type: "pg", question: "Bahan alam yang biasa digunakan untuk membuat anyaman ketupat adalah...", options: ["Janur (daun kelapa muda)", "Kertas koran", "Kawat besi", "Plastik"], answer: 0 },
+        { id: "sr-15", type: "pg", question: "Keseimbangan yang bentuk bagian kiri dan kanannya sama persis disebut keseimbangan...", options: ["Asimetris", "Simetris", "Acak", "Diagonal"], answer: 1 },
+        { id: "sr-16", type: "pg", question: "Alat yang digunakan untuk mewarnai gambar dengan teknik basah adalah...", options: ["Pensil warna", "Cat air dan kuas", "Krayon", "Spidol"], answer: 1 },
+        { id: "sr-17", type: "pg", question: "Kesan gelap dan terang pada gambar berfungsi untuk memberikan kesan...", options: ["Datar", "Volume atau kedalaman (tiga dimensi)", "Buram", "Kosong"], answer: 1 },
+        { id: "sr-18", type: "pg", question: "Motif hias yang meniru bentuk tumbuhan seperti daun dan bunga disebut motif...", options: ["Fauna", "Flora (vegetal)", "Geometris", "Figuratif"], answer: 1 },
+        { id: "sr-19", type: "pg", question: "Motif hias yang menggunakan bentuk segitiga, lingkaran, dan garis lurus disebut motif...", options: ["Geometris", "Flora", "Fauna", "Alam benda"], answer: 0 },
+        { id: "sr-20", type: "pg", question: "Simpul yang digunakan untuk mengakhiri ikatan agar kuat dan tidak mudah lepas disebut simpul...", options: ["Hidup", "Mati", "Rantai", "Pita"], answer: 1 },
+        { id: "sr-21", type: "isian", question: "Campuran warna merah dan biru menghasilkan warna...", answer: ["ungu"] },
+        { id: "sr-22", type: "isian", question: "Kerajinan menyimpul tali menjadi berbagai bentuk hiasan disebut...", answer: ["makrame"] },
+        { id: "sr-23", type: "isian", question: "Patung dan keramik termasuk karya seni rupa ... dimensi.", answer: ["tiga", "3"] },
+        { id: "sr-24", type: "isian", question: "Merah, kuning, dan biru termasuk kelompok warna...", answer: ["primer"] },
+        { id: "sr-25", type: "isian", question: "Sifat permukaan suatu benda yang dapat dirasakan dengan indra peraba disebut...", answer: ["tekstur"] }
+      ],
+
+      "Matematika": [
+        { id: "mtk-1", type: "pg", question: "Hasil dari 1/2 + 1/4 adalah...", options: ["2/6", "3/4", "1/4", "2/4"], answer: 1 },
+        { id: "mtk-2", type: "pg", question: "Hasil dari 3/4 - 1/2 adalah...", options: ["1/4", "2/4", "1/2", "2/2"], answer: 0 },
+        { id: "mtk-3", type: "pg", question: "Hasil perkalian dari 2/3 x 6 adalah...", options: ["2", "3", "4", "6"], answer: 2 },
+        { id: "mtk-4", type: "pg", question: "Hasil pembagian dari 3/5 : 3/10 adalah...", options: ["1", "2", "3", "5"], answer: 1 },
+        { id: "mtk-5", type: "pg", question: "Bentuk desimal dari pecahan 3/5 adalah...", options: ["0,3", "0,5", "0,6", "0,8"], answer: 2 },
+        { id: "mtk-6", type: "pg", question: "Bentuk pecahan biasa paling sederhana dari 0,75 adalah...", options: ["1/4", "1/2", "3/4", "4/5"], answer: 2 },
+        { id: "mtk-7", type: "pg", question: "Bentuk persen dari pecahan 1/4 adalah...", options: ["20%", "25%", "40%", "50%"], answer: 1 },
+        { id: "mtk-8", type: "pg", question: "Hasil dari 2,5 + 1,75 adalah...", options: ["3,25", "4,25", "4,15", "3,75"], answer: 1 },
+        { id: "mtk-9", type: "pg", question: "Perbandingan kelereng Ali dan Budi adalah 2 : 3. Jika jumlah kelereng mereka 25 butir, banyak kelereng Ali adalah...", options: ["10 butir", "15 butir", "12 butir", "8 butir"], answer: 0 },
+        { id: "mtk-10", type: "pg", question: "Umur ayah 40 tahun dan umur ibu 35 tahun. Perbandingan umur ayah dan ibu adalah...", options: ["7 : 8", "8 : 7", "4 : 3", "5 : 4"], answer: 1 },
+        { id: "mtk-11", type: "pg", question: "Sebuah mobil menempuh jarak 120 km dalam waktu 2 jam. Kecepatan rata-rata mobil tersebut adalah...", options: ["50 km/jam", "60 km/jam", "70 km/jam", "80 km/jam"], answer: 1 },
+        { id: "mtk-12", type: "pg", question: "Jarak dua kota pada peta adalah 5 cm. Jika skala peta 1 : 200.000, jarak sebenarnya kedua kota adalah...", options: ["1 km", "10 km", "100 km", "20 km"], answer: 1 },
+        { id: "mtk-13", type: "pg", question: "Harga sebuah buku Rp20.000,00. Jika mendapat diskon 10%, harga yang harus dibayar adalah...", options: ["Rp16.000,00", "Rp18.000,00", "Rp19.000,00", "Rp15.000,00"], answer: 1 },
+        { id: "mtk-14", type: "pg", question: "Hasil dari 15 x (-4) adalah...", options: ["60", "-60", "19", "-19"], answer: 1 },
+        { id: "mtk-15", type: "pg", question: "Hasil dari -24 + 10 adalah...", options: ["-34", "-14", "14", "34"], answer: 1 },
+        { id: "mtk-16", type: "pg", question: "Keliling lingkaran dengan diameter 14 cm (π = 22/7) adalah...", options: ["22 cm", "44 cm", "88 cm", "154 cm"], answer: 1 },
+        { id: "mtk-17", type: "pg", question: "Luas persegi dengan panjang sisi 12 cm adalah...", options: ["48 cm²", "124 cm²", "144 cm²", "120 cm²"], answer: 2 },
+        { id: "mtk-18", type: "pg", question: "Volume kubus dengan panjang rusuk 5 cm adalah...", options: ["25 cm³", "100 cm³", "125 cm³", "150 cm³"], answer: 2 },
+        { id: "mtk-19", type: "pg", question: "Ibu membeli 1,5 kg gula dan 3/4 kg tepung. Total berat belanjaan Ibu adalah...", options: ["2,00 kg", "2,25 kg", "2,50 kg", "1,75 kg"], answer: 1 },
+        { id: "mtk-20", type: "pg", question: "Nilai rata-rata dari data: 7, 8, 9, 6, 10 adalah...", options: ["7", "8", "9", "8,5"], answer: 1 },
+        { id: "mtk-21", type: "isian", question: "Bentuk desimal dari pecahan 1/2 adalah...", answer: ["0,5", "0.5"] },
+        { id: "mtk-22", type: "isian", question: "Hasil dari 3/4 x 8 adalah...", answer: ["6"] },
+        { id: "mtk-23", type: "isian", question: "Bentuk persen dari 0,4 adalah ... %.", answer: ["40", "40%"] },
+        { id: "mtk-24", type: "isian", question: "Sebuah sepeda menempuh jarak 30 km dalam waktu 2 jam. Kecepatannya adalah ... km/jam.", answer: ["15"] },
+        { id: "mtk-25", type: "isian", question: "Hasil dari -12 + 20 adalah...", answer: ["8"] }
+      ],
+
+      "Bahasa Arab": [
+        { id: "arb-1", type: "pg", question: "Arti dari kata 'السَّاعَةُ' (As-Sa'ah) adalah...", options: ["Hari", "Jam / Waktu", "Bulan", "Tahun"], answer: 1 },
+        { id: "arb-2", type: "pg", question: "Bahasa Arab dari 'Pukul enam pagi' adalah...", options: ["السَّاعَةُ الْخَامِسَةُ صَبَاحًا", "السَّاعَةُ السَّادِسَةُ صَبَاحًا", "السَّاعَةُ السَّابِعَةُ صَبَاحًا", "السَّاعَةُ الثَّامِنَةُ صَبَاحًا"], answer: 1 },
+        { id: "arb-3", type: "pg", question: "Kata 'النِّصْفُ' (An-Nishfu) dalam keterangan waktu berarti...", options: ["Seperempat (15 menit)", "Setengah (30 menit)", "Lima menit", "Sepuluh menit"], answer: 1 },
+        { id: "arb-4", type: "pg", question: "Kata 'الرُّبْعُ' (Ar-Rub'u) dalam keterangan waktu berarti...", options: ["Setengah (30 menit)", "Seperempat (15 menit)", "Dua puluh menit", "Tepat"], answer: 1 },
+        { id: "arb-5", type: "pg", question: "Arti dari 'كَمِ السَّاعَةُ الْآنَ؟' (Kam as-sa'ah al-aan?) adalah...", options: ["Di mana sekolahmu?", "Jam berapa sekarang?", "Siapa namamu?", "Bagaimana kabarmu?"], answer: 1 },
+        { id: "arb-6", type: "pg", question: "Arti dari kata 'صَبَاحًا' (Shabaahan) adalah...", options: ["Siang hari", "Pagi hari", "Sore hari", "Malam hari"], answer: 1 },
+        { id: "arb-7", type: "pg", question: "Arti dari kata 'لَيْلًا' (Lailan) adalah...", options: ["Pagi hari", "Siang hari", "Malam hari", "Sore hari"], answer: 2 },
+        { id: "arb-8", type: "pg", question: "Arti dari kalimat 'أَذْهَبُ إِلَى الْمَدْرَسَةِ' adalah...", options: ["Saya pulang dari sekolah", "Saya pergi ke sekolah", "Saya tidur di rumah", "Saya makan di kantin"], answer: 1 },
+        { id: "arb-9", type: "pg", question: "Arti dari kata 'أَقْرَأُ الْكِتَابَ' adalah...", options: ["Saya menulis pelajaran", "Saya membaca buku", "Saya menghapus papan tulis", "Saya membuka pintu"], answer: 1 },
+        { id: "arb-10", type: "pg", question: "Arti dari kata 'أَكْتُبُ الدَّرْسَ' adalah...", options: ["Saya membaca buku", "Saya menulis pelajaran", "Saya mendengar radio", "Saya duduk di kursi"], answer: 1 },
+        { id: "arb-11", type: "pg", question: "Bahasa Arab dari 'Perpustakaan' adalah...", options: ["الْمَقْصَفُ", "الْمَكْتَبَةُ", "الْمَلْعَبُ", "الْفَصْلُ"], answer: 1 },
+        { id: "arb-12", type: "pg", question: "Bahasa Arab dari 'Kantin' adalah...", options: ["الْمَقْصَفُ", "الْمَكْتَبَةُ", "الْمَسْجِدُ", "الْبَيْتُ"], answer: 0 },
+        { id: "arb-13", type: "pg", question: "Fi'il Mudhari' untuk kata ganti 'أَنَا' (Saya) diawali dengan huruf...", options: ["تَ", "يَ", "أَ", "نَ"], answer: 2 },
+        { id: "arb-14", type: "pg", question: "Fi'il Mudhari' untuk kata ganti 'نَحْنُ' (Kami/Kita) diawali dengan huruf...", options: ["أَ", "نَ", "يَ", "تَ"], answer: 1 },
+        { id: "arb-15", type: "pg", question: "Arti dari 'السَّاعَةُ السَّابِعَةُ تَمَامًا' adalah...", options: ["Pukul tujuh lebih setengah", "Pukul tujuh tepat", "Pukul tujuh kurang seperempat", "Pukul enam tepat"], answer: 1 },
+        { id: "arb-16", type: "pg", question: "Bahasa Arab dari 'Bahasa Arab' adalah...", options: ["اللُّغَةُ الْإِنْجِلِيزِيَّةُ", "اللُّغَةُ الْعَرَبِيَّةُ", "اللُّغَةُ الْإِنْدُونِيسِيَّةُ", "الرِّيَاضِيَّاتُ"], answer: 1 },
+        { id: "arb-17", type: "pg", question: "Arti dari 'أُصَلِّي الصُّبْحَ' adalah...", options: ["Saya salat Zuhur", "Saya salat Subuh", "Saya salat Asar", "Saya salat Isya"], answer: 1 },
+        { id: "arb-18", type: "pg", question: "Bahasa Arab dari 'Kelas' adalah...", options: ["الْفَصْلُ", "الْبَيْتُ", "السُّوقُ", "الشَّارِعُ"], answer: 0 },
+        { id: "arb-19", type: "pg", question: "Kata 'نَهَارًا' (Nahaaran) artinya adalah...", options: ["Malam hari", "Siang hari", "Pagi hari", "Subuh"], answer: 1 },
+        { id: "arb-20", type: "pg", question: "Arti dari 'أَرْجِعُ مِنَ الْمَدْرَسَةِ' adalah...", options: ["Saya pergi ke sekolah", "Saya pulang dari sekolah", "Saya belajar di sekolah", "Saya bermain di sekolah"], answer: 1 },
+        { id: "arb-21", type: "isian", question: "Arti dari kata 'السَّاعَةُ' (As-Sa'ah) dalam bahasa Indonesia adalah...", answer: ["jam", "waktu"] },
+        { id: "arb-22", type: "isian", question: "Kata 'صَبَاحًا' (Shabaahan) artinya adalah ... hari.", answer: ["pagi"] },
+        { id: "arb-23", type: "isian", question: "Arti dari kata 'الْمَدْرَسَةُ' (Al-Madrasah) adalah...", answer: ["sekolah", "madrasah"] },
+        { id: "arb-24", type: "isian", question: "Kata 'النِّصْفُ' (An-Nishfu) artinya adalah ... jam (30 menit).", answer: ["setengah"] },
+        { id: "arb-25", type: "isian", question: "Arti dari 'أَقْرَأُ' (Aqra'u) adalah saya...", answer: ["membaca"] }
+      ],
+
+      "Mulok": [
+        { id: "mulok-1", type: "pg", question: "Falsafah hidup masyarakat Gorontalo yang memadukan adat dan syariat Islam berbunyi...", options: ["Adat bersendikan sara', sara' bersendikan Kitabullah", "Tut Wuri Handayani", "Bhinneka Tunggal Ika", "Gemah Ripah Loh Jinawi"], answer: 0 },
+        { id: "mulok-2", type: "pg", question: "Tradisi gotong royong dan saling membantu secara sukarela dalam masyarakat Gorontalo disebut...", options: ["Huyula", "Subak", "Ngaben", "Mapalus"], answer: 0 },
+        { id: "mulok-3", type: "pg", question: "Kerajinan kain sulam khas daerah Gorontalo yang terkenal hingga mancanegara adalah...", options: ["Batik Mega Mendung", "Sulaman Karawo", "Tenun Ikat", "Songket"], answer: 1 },
+        { id: "mulok-4", type: "pg", question: "Makanan khas Gorontalo yang terbuat dari jagung pipil, ikan cakalang, dan kelapa parut adalah...", options: ["Papeda", "Binte Biluhuta", "Rendang", "Gudeg"], answer: 1 },
+        { id: "mulok-5", type: "pg", question: "Seni pertunjukan tarian tradisional Gorontalo yang bernapaskan Islam adalah tari...", options: ["Tari Kecak", "Tari Dana-Dana", "Tari Saman", "Tari Piring"], answer: 1 },
+        { id: "mulok-6", type: "pg", question: "Sikap sopan santun ketika berjalan melewati orang yang lebih tua dalam budaya lokal adalah...", options: ["Berjalan tegak tanpa menyapa", "Menundukkan badan sedikit sambil mengucapkan permisi", "Berlari kencang", "Berteriak memanggil"], answer: 1 },
+        { id: "mulok-7", type: "pg", question: "Tradisi peringatan Maulid Nabi Muhammad SAW di Gorontalo yang diisi dengan lantunan zikir semalam suntuk disebut...", options: ["Dikili", "Sekaten", "Tabuik", "Grebeg"], answer: 0 },
+        { id: "mulok-8", type: "pg", question: "Perayaan malam pasang lampu (tumbilotohe) di Gorontalo dilaksanakan pada akhir bulan...", options: ["Muharram", "Ramadan", "Syawal", "Dzulhijjah"], answer: 1 },
+        { id: "mulok-9", type: "pg", question: "Tujuan utama memasang lampu pada tradisi Tumbilotohe zaman dahulu adalah...", options: ["Pesta kembang api", "Menerangi jalan warga menuju masjid untuk zakat dan salat malam", "Hiasan siang hari", "Menghabiskan minyak"], answer: 1 },
+        { id: "mulok-10", type: "pg", question: "Contoh penerapan nilai Huyula di lingkungan madrasah adalah...", options: ["Mengerjakan ulangan bersama", "Bekerja bakti membersihkan halaman madrasah bersama-sama", "Membiarkan sampah menumpuk", "Bertengkar dengan teman"], answer: 1 },
+        { id: "mulok-11", type: "pg", question: "Salah satu upaya melestarikan bahasa daerah agar tidak punah adalah...", options: ["Malu menggunakan bahasa daerah", "Menggunakan bahasa daerah dengan santun di lingkungan keluarga", "Melarang anak belajar bahasa daerah", "Mengganti semua nama tempat"], answer: 1 },
+        { id: "mulok-12", type: "pg", question: "Bahan utama pembuatan kue tradisional 'Iloni' atau ayam bakar khas Gorontalo menggunakan bumbu...", options: ["Santan dan rempah-rempah khas", "Keju dan mentega", "Kecap manis saja", "Saus tomat"], answer: 0 },
+        { id: "mulok-13", type: "pg", question: "Benteng bersejarah peninggalan masa lalu yang menjadi ikon wisata sejarah di Gorontalo adalah...", options: ["Benteng Rotterdam", "Benteng Otanaha", "Benteng Vredeburg", "Benteng Marlborough"], answer: 1 },
+        { id: "mulok-14", type: "pg", question: "Danau terkenal yang terletak di Provinsi Gorontalo adalah Danau...", options: ["Toba", "Limboto", "Poso", "Towuti"], answer: 1 },
+        { id: "mulok-15", type: "pg", question: "Menjaga kelestarian Danau Limboto dapat dilakukan dengan cara...", options: ["Membuang sampah ke sungai", "Tidak membuang limbah ke sungai dan menanam pohon di sekitar danau", "Menangkap ikan dengan racun", "Menebang pohon di hulu sungai"], answer: 1 },
+        { id: "mulok-16", type: "pg", question: "Pakaian adat pengantin daerah Gorontalo dikenal dengan nama...", options: ["Kebaya", "Bili'u dan Paluwala", "Ulos", "Baju Bodo"], answer: 1 },
+        { id: "mulok-17", type: "pg", question: "Nilai karakter yang terkandung dalam kerajinan sulaman Karawo adalah...", options: ["Ketergesaan", "Ketekunan, kesabaran, dan ketelitian", "Kemalasan", "Kecerobohan"], answer: 1 },
+        { id: "mulok-18", type: "pg", question: "Kearifan lokal masyarakat dalam menjaga kebersihan lingkungan sekitar rumah merupakan wujud kepedulian terhadap...", options: ["Lingkungan hidup", "Perdagangan asing", "Teknologi luar angkasa", "Olahraga"], answer: 0 },
+        { id: "mulok-19", type: "pg", question: "Tanaman obat keluarga (TOGA) yang sering ditanam di pekarangan rumah seperti jahe dan kunyit bermanfaat untuk...", options: ["Hiasan plastik", "Kesehatan dan obat tradisional", "Bahan bangunan", "Mainan"], answer: 1 },
+        { id: "mulok-20", type: "pg", question: "Sebagai pelajar madrasah, sikap kita terhadap budaya daerah yang sesuai dengan ajaran Islam adalah...", options: ["Melestarikan dan membanggakannya", "Melupakannya", "Mengejeknya", "Merusaknya"], answer: 0 },
+        { id: "mulok-21", type: "isian", question: "Tradisi gotong royong dalam masyarakat Gorontalo disebut...", answer: ["Huyula"] },
+        { id: "mulok-22", type: "isian", question: "Kerajinan sulam khas Gorontalo yang dikerjakan dengan tangan disebut sulaman...", answer: ["Karawo"] },
+        { id: "mulok-23", type: "isian", question: "Tradisi malam pasang lampu pada tiga malam terakhir bulan Ramadan di Gorontalo disebut...", answer: ["Tumbilotohe"] },
+        { id: "mulok-24", type: "isian", question: "Makanan khas Gorontalo yang terbuat dari sup jagung disebut Binte...", answer: ["Biluhuta"] },
+        { id: "mulok-25", type: "isian", question: "Benteng bersejarah yang terletak di atas bukit di Gorontalo adalah Benteng...", answer: ["Otanaha"] }
+      ],
+
+      "Fiqih": [
+        { id: "fq-1", type: "pg", question: "Makanan yang baik bagi kesehatan dan diperbolehkan oleh syariat Islam disebut makanan...", options: ["Halalan thayyiban", "Syubhat", "Makruh", "Haram"], answer: 0 },
+        { id: "fq-2", type: "pg", question: "Pada dasarnya hukum asal segala jenis makanan dan minuman di bumi adalah...", options: ["Haram", "Halal", "Makruh", "Wajib"], answer: 1 },
+        { id: "fq-3", type: "pg", question: "Berikut ini yang merupakan dua jenis bangkai yang dihalalkan dalam Islam adalah...", options: ["Ayam dan kambing", "Ikan dan belalang", "Sapi dan kerbau", "Burung dan kelinci"], answer: 1 },
+        { id: "fq-4", type: "pg", question: "Makanan yang halal zatnya dapat berubah menjadi haram apabila diperoleh dengan cara...", options: ["Membeli dengan uang sendiri", "Mencuri atau menipu", "Diberi oleh orang tua", "Hasil panen kebun sendiri"], answer: 1 },
+        { id: "fq-5", type: "pg", question: "Hewan ternak seperti sapi dan kambing halal dimakan apabila disembelih dengan menyebut...", options: ["Nama pemiliknya", "Nama Allah (Bismillah)", "Nama penyembelihnya", "Tanpa membaca apa-apa"], answer: 1 },
+        { id: "fq-6", type: "pg", question: "Minuman yang memabukkan dan menghilangkan akal sehat hukumnya adalah...", options: ["Mubah", "Haram", "Makruh", "Sunah"], answer: 1 },
+        { id: "fq-7", type: "pg", question: "Perkara atau makanan yang belum jelas status halal atau haramnya disebut...", options: ["Halal", "Syubhat", "Haram", "Thayyib"], answer: 1 },
+        { id: "fq-8", type: "pg", question: "Sikap seorang muslim terhadap makanan atau minuman yang syubhat sebaiknya...", options: ["Langsung memakannya", "Menjauhinya demi menjaga diri", "Membagikannya kepada teman", "Menjualnya kembali"], answer: 1 },
+        { id: "fq-9", type: "pg", question: "Salah satu akibat buruk mengonsumsi makanan dan minuman haram adalah...", options: ["Tubuh menjadi sangat sehat", "Doa sulit dikabulkan oleh Allah SWT", "Hati menjadi bersih", "Bertambah semangat beribadah"], answer: 1 },
+        { id: "fq-10", type: "pg", question: "Darah yang mengalir (marus) hukumnya untuk dikonsumsi adalah...", options: ["Halal", "Haram", "Sunah", "Mubah"], answer: 1 },
+        { id: "fq-11", type: "pg", question: "Hewan yang hidup di dua alam seperti katak hukumnya adalah...", options: ["Halal", "Haram", "Sunah", "Wajib"], answer: 1 },
+        { id: "fq-12", type: "pg", question: "Hewan buas yang bertaring tajam dan berkuku tajam seperti harimau hukumnya...", options: ["Halal", "Haram", "Makruh", "Mubah"], answer: 1 },
+        { id: "fq-13", type: "pg", question: "Contoh minuman yang halal dan menyehatkan adalah...", options: ["Air putih, susu sapi segar, dan jus buah", "Minuman keras", "Arak", "Tuak"], answer: 0 },
+        { id: "fq-14", type: "pg", question: "Sebelum makan dan minum, seorang muslim disunahkan untuk...", options: ["Berbicara keras", "Mencuci tangan dan membaca basmalah", "Makan sambil berdiri", "Meniup makanan panas"], answer: 1 },
+        { id: "fq-15", type: "pg", question: "Makan dan minum sebaiknya menggunakan tangan...", options: ["Kiri", "Kanan", "Kedua tangan", "Mana saja"], answer: 1 },
+        { id: "fq-16", type: "pg", question: "Memastikan kehalalan makanan kemasan dapat dilakukan dengan memeriksa...", options: ["Warna bungkusnya", "Logo/sertifikat Halal resmi dan komposisi bahan", "Harganya yang mahal", "Ukuran kemasannya"], answer: 1 },
+        { id: "fq-17", type: "pg", question: "Hikmah mengonsumsi makanan yang halal dan thayyib adalah...", options: ["Menyehatkan jasmani dan menjernihkan hati", "Membuat malas belajar", "Menyebabkan penyakit", "Menjauhkan dari rahmat Allah"], answer: 0 },
+        { id: "fq-18", type: "pg", question: "Daging babi diharamkan dalam Al-Qur'an Surah...", options: ["Al-Ma'idah ayat 3", "Al-Ikhlas ayat 1", "An-Nas ayat 2", "Al-Kautsar ayat 1"], answer: 0 },
+        { id: "fq-19", type: "pg", question: "Ayam yang mati karena tertabrak mobil dan tidak sempat disembelih disebut...", options: ["Sembelihan", "Bangkai (haram dimakan)", "Halal", "Syubhat"], answer: 1 },
+        { id: "fq-20", type: "pg", question: "Allah SWT memerintahkan manusia untuk makan makanan yang halal lagi baik. Kata 'baik' dalam bahasa Arab disebut...", options: ["Khabits", "Thayyib", "Haram", "Najis"], answer: 1 },
+        { id: "fq-21", type: "isian", question: "Dua jenis bangkai yang dihalalkan dalam Islam adalah bangkai ikan dan bangkai...", answer: ["belalang"] },
+        { id: "fq-22", type: "isian", question: "Sesuatu yang masih diragukan antara halal dan haramnya disebut...", answer: ["syubhat"] },
+        { id: "fq-23", type: "isian", question: "Minuman yang memabukkan dalam istilah fikih disebut...", answer: ["khamr", "khamar"] },
+        { id: "fq-24", type: "isian", question: "Makanan yang halal zatnya serta bergizi dan menyehatkan disebut halalan...", answer: ["thayyiban", "tayyiban"] },
+        { id: "fq-25", type: "isian", question: "Menyembelih hewan ternak wajib membaca nama...", answer: ["Allah", "Bismillah"] }
+      ],
+
+      "SKI": [
+        { id: "ski-1", type: "pg", question: "Para ulama penyebar agama Islam di Pulau Jawa pada abad ke-15 dan ke-16 dikenal dengan sebutan...", options: ["Khulafaur Rasyidin", "Wali Songo", "Tabi'in", "Muhajirin"], answer: 1 },
+        { id: "ski-2", type: "pg", question: "Wali tertua yang menjadi pelopor penyebaran Islam di Pulau Jawa adalah...", options: ["Sunan Kalijaga", "Maulana Malik Ibrahim (Sunan Gresik)", "Sunan Muria", "Sunan Kudus"], answer: 1 },
+        { id: "ski-3", type: "pg", question: "Nama asli dari Sunan Ampel adalah...", options: ["Raden Rahmat", "Raden Paku", "Raden Said", "Raden Qasim"], answer: 0 },
+        { id: "ski-4", type: "pg", question: "Ajaran falsafah moral terkenal dari Sunan Ampel untuk menjauhi lima perbuatan tercela adalah...", options: ["Tri Satya", "Moh Limo", "Panca Sila", "Dasa Darma"], answer: 1 },
+        { id: "ski-5", type: "pg", question: "Dalam ajaran Moh Limo, arti dari 'Moh Main' adalah tidak mau...", options: ["Mencuri", "Berjudi", "Minum mabuk", "Berzina"], answer: 1 },
+        { id: "ski-6", type: "pg", question: "Sunan yang berdakwah menggunakan media kesenian wayang kulit dan gamelan adalah...", options: ["Sunan Kalijaga", "Sunan Gresik", "Sunan Gunung Jati", "Sunan Drajat"], answer: 0 },
+        { id: "ski-7", type: "pg", question: "Nama asli dari Sunan Kalijaga adalah...", options: ["Raden Said", "Raden Rahmat", "Raden Makhdum Ibrahim", "Ja'far Shadiq"], answer: 0 },
+        { id: "ski-8", type: "pg", question: "Sunan yang menciptakan tembang dolanan anak-anak seperti 'Lir-Ilir' dan 'Gundul-Gundul Pacul' adalah...", options: ["Sunan Kalijaga dan Sunan Bonang", "Sunan Muria saja", "Sunan Gunung Jati", "Sunan Gresik"], answer: 0 },
+        { id: "ski-9", type: "pg", question: "Nama asli dari Sunan Kudus adalah...", options: ["Ja'far Shadiq", "Raden Paku", "Raden Umar Said", "Syarif Hidayatullah"], answer: 0 },
+        { id: "ski-10", type: "pg", question: "Bentuk toleransi beragama yang dicontohkan Sunan Kudus terhadap umat Hindu di Kudus adalah...", options: ["Melarang penyembelihan sapi sebagai hewan kurban", "Merobohkan tempat ibadah", "Memaksa pindah agama", "Melarang perayaan hari raya"], answer: 0 },
+        { id: "ski-11", type: "pg", question: "Bangunan masjid bersejarah peninggalan Sunan Kudus yang menaranya menyerupai candi adalah...", options: ["Masjid Agung Demak", "Masjid Menara Kudus", "Masjid Istiqlal", "Masjid Ampel"], answer: 1 },
+        { id: "ski-12", type: "pg", question: "Nama asli dari Sunan Giri adalah...", options: ["Raden Paku", "Raden Rahmat", "Raden Qasim", "Raden Said"], answer: 0 },
+        { id: "ski-13", type: "pg", question: "Sunan Drajat terkenal dengan dakwahnya yang menekankan kepedulian sosial melalui ajaran...", options: ["Catur Piwulang", "Moh Limo", "Dasa Sila", "Sapta Marga"], answer: 0 },
+        { id: "ski-14", type: "pg", question: "Satu-satunya anggota Wali Songo yang menyebarkan agama Islam di wilayah Jawa Barat (Cirebon) adalah...", options: ["Sunan Gunung Jati (Syarif Hidayatullah)", "Sunan Bonang", "Sunan Muria", "Sunan Giri"], answer: 0 },
+        { id: "ski-15", type: "pg", question: "Putra dari Sunan Kalijaga yang juga menjadi anggota Wali Songo dan berdakwah di daerah pegunungan adalah...", options: ["Sunan Muria (Raden Umar Said)", "Sunan Bonang", "Sunan Drajat", "Sunan Ampel"], answer: 0 },
+        { id: "ski-16", type: "pg", question: "Putra dari Sunan Ampel yang menciptakan tembang Tombo Ati adalah...", options: ["Sunan Bonang (Raden Makhdum Ibrahim)", "Sunan Kudus", "Sunan Gresik", "Sunan Gunung Jati"], answer: 0 },
+        { id: "ski-17", type: "pg", question: "Cara dakwah Wali Songo sehingga Islam mudah diterima masyarakat Nusantara adalah dengan cara...", options: ["Damai, santun, dan menghargai budaya lokal", "Peperangan dan paksaan", "Ancaman kekerasan", "Mengasingkan diri"], answer: 0 },
+        { id: "ski-18", type: "pg", question: "Lembaga pendidikan Islam tradisional yang didirikan oleh Wali Songo untuk mendidik para santri disebut...", options: ["Pesantren / Padepokan", "Keraton", "Benteng", "Pasar"], answer: 0 },
+        { id: "ski-19", type: "pg", question: "Makam Maulana Malik Ibrahim (Sunan Gresik) terletak di Provinsi...", options: ["Jawa Barat", "Jawa Tengah", "Jawa Timur", "Banten"], answer: 2 },
+        { id: "ski-20", type: "pg", question: "Keteladanan utama yang dapat kita ambil dari perjuangan Wali Songo adalah...", options: ["Semangat berdakwah dengan sabar, bijaksana, dan toleran", "Mencari kekayaan pribadi", "Bermusuhan dengan sesama", "Menolak perubahan"], answer: 0 },
+        { id: "ski-21", type: "isian", question: "Jumlah ulama penyebar Islam di tanah Jawa yang tergabung dalam Wali Songo adalah ... orang.", answer: ["9", "sembilan"] },
+        { id: "ski-22", type: "isian", question: "Nama asli Sunan Ampel adalah Raden...", answer: ["Rahmat"] },
+        { id: "ski-23", type: "isian", question: "Ajaran falsafah moral Sunan Ampel untuk menjauhi 5 perbuatan tercela disebut Moh...", answer: ["Limo", "Lima"] },
+        { id: "ski-24", type: "isian", question: "Sunan yang berdakwah di Cirebon Jawa Barat adalah Sunan...", answer: ["Gunung Jati"] },
+        { id: "ski-25", type: "isian", question: "Sunan yang berdakwah menggunakan kesenian wayang kulit adalah Sunan...", answer: ["Kalijaga"] }
+      ],
+
+      "ISMUBA": [
+        { id: "ismuba-1", type: "pg", question: "Persyarikatan Muhammadiyah didirikan oleh...", options: ["K.H. Ahmad Dahlan", "K.H. Hasyim Asy'ari", "K.H. Mas Mansur", "Buya Hamka"], answer: 0 },
+        { id: "ismuba-2", type: "pg", question: "Muhammadiyah didirikan pada tanggal...", options: ["18 November 1912", "17 Agustus 1945", "20 Mei 1908", "28 Oktober 1928"], answer: 0 },
+        { id: "ismuba-3", type: "pg", question: "Kota tempat berdirinya Persyarikatan Muhammadiyah adalah...", options: ["Surakarta", "Yogyakarta (Kauman)", "Surabaya", "Bandung"], answer: 1 },
+        { id: "ismuba-4", type: "pg", question: "Nama kecil dari K.H. Ahmad Dahlan adalah...", options: ["Muhammad Darwis", "Abdul Malik", "Ahmad Badawi", "Ibrahim"], answer: 0 },
+        { id: "ismuba-5", type: "pg", question: "Arti dari kata 'Muhammadiyah' secara bahasa adalah...", options: ["Pengikut Nabi Muhammad SAW", "Cahaya pagi", "Persatuan umat", "Kebangkitan bangsa"], answer: 0 },
+        { id: "ismuba-6", type: "pg", question: "Surah dalam Al-Qur'an yang diajarkan berulang kali oleh K.H. Ahmad Dahlan agar diamalkan dengan menyantuni anak yatim dan fakir miskin adalah Surah...", options: ["Al-Ma'un", "Al-Fil", "Al-Kafirun", "An-Nasr"], answer: 0 },
+        { id: "ismuba-7", type: "pg", question: "Amal usaha Muhammadiyah di bidang kesehatan dan sosial pada awal berdirinya dikenal dengan nama...", options: ["PKU (Penolong Kesengsaraan Oemoem)", "BUMD", "KUD", "Posyandu"], answer: 0 },
+        { id: "ismuba-8", type: "pg", question: "Organisasi otonom Muhammadiyah yang khusus bergerak di kalangan perempuan didirikan oleh Nyai Walidah bernama...", options: ["Aisyiyah", "Nasyiatul Aisyiyah", "Fatayat", "Muslimat"], answer: 0 },
+        { id: "ismuba-9", type: "pg", question: "Organisasi otonom Muhammadiyah yang bergerak di bidang kepanduan (pramuka) adalah...", options: ["Hizbul Wathan (HW)", "Tapak Suci", "IPM", "IMM"], answer: 0 },
+        { id: "ismuba-10", type: "pg", question: "Perguruan seni bela diri yang merupakan organisasi otonom Muhammadiyah adalah...", options: ["Tapak Suci Putera Muhammadiyah", "Merpati Putih", "Pagar Nusa", "Perisai Diri"], answer: 0 },
+        { id: "ismuba-11", type: "pg", question: "Organisasi otonom Muhammadiyah bagi pelajar di tingkat sekolah/madrasah adalah...", options: ["IPM (Ikatan Pelajar Muhammadiyah)", "IMM", "Pemuda Muhammadiyah", "HW"], answer: 0 },
+        { id: "ismuba-12", type: "pg", question: "Lambang Muhammadiyah berbentuk matahari yang memancarkan dua belas sinar berwarna putih di atas dasar warna...", options: ["Merah", "Hijau", "Kuning", "Biru"], answer: 1 },
+        { id: "ismuba-13", type: "pg", question: "Dua kalimat syahadat yang tertulis melingkar di tengah lambang matahari Muhammadiyah menunjukkan bahwa Muhammadiyah berlandaskan...", options: ["Tauhid dan kerasulan Nabi Muhammad SAW", "Adat istiadat", "Budaya asing", "Kepentingan golongan"], answer: 0 },
+        { id: "ismuba-14", type: "pg", question: "Gerakan dakwah Muhammadiyah berpedoman pada semboyan...", options: ["Amar ma'ruf nahi munkar", "Tut Wuri Handayani", "Bhinneka Tunggal Ika", "Satyaku Kudarmakan"], answer: 0 },
+        { id: "ismuba-15", type: "pg", question: "Arti dari 'Amar ma'ruf nahi munkar' adalah...", options: ["Mengajak kepada kebaikan dan mencegah kemungkaran", "Berlomba dalam kekayaan", "Berdiam diri di rumah", "Mencari kedudukan"], answer: 0 },
+        { id: "ismuba-16", type: "pg", question: "Bunyi Janji Pelajar Muhammadiyah poin pertama adalah...", options: ["Berjuang menegakkan ajaran Islam", "Hormat dan patuh terhadap orang tua dan guru", "Bersungguh-sungguh dalam menuntut ilmu", "Bekerja keras, mandiri, dan berprestasi"], answer: 0 },
+        { id: "ismuba-17", type: "pg", question: "Bunyi Janji Pelajar Muhammadiyah poin kedua adalah...", options: ["Hormat dan patuh terhadap orang tua dan guru", "Rela berkorban dan menolong sesama", "Siap menjadi kader Muhammadiyah", "Berjuang menegakkan ajaran Islam"], answer: 0 },
+        { id: "ismuba-18", type: "pg", question: "Sumber ajaran Islam utama yang menjadi pedoman gerakan Muhammadiyah adalah...", options: ["Al-Qur'an dan As-Sunnah As-Shahihah", "Pendapat tokoh semata", "Cerita rakyat", "Tradisi nenek moyang"], answer: 0 },
+        { id: "ismuba-19", type: "pg", question: "Nama istri K.H. Ahmad Dahlan yang turut berjuang memajukan pendidikan kaum perempuan adalah...", options: ["Nyai Siti Walidah (Nyai Ahmad Dahlan)", "R.A. Kartini", "Cut Nyak Dien", "Dewi Sartika"], answer: 0 },
+        { id: "ismuba-20", type: "pg", question: "Sikap pelajar Muhammadiyah terhadap sesama teman yang membutuhkan bantuan adalah...", options: ["Rela berkorban dan menolong sesama", "Acuh tak acuh", "Mengejek kekurangannya", "Menghindarinya"], answer: 0 },
+        { id: "ismuba-21", type: "isian", question: "Pendiri Persyarikatan Muhammadiyah adalah K.H. Ahmad...", answer: ["Dahlan"] },
+        { id: "ismuba-22", type: "isian", question: "Nama kecil K.H. Ahmad Dahlan adalah Muhammad...", answer: ["Darwis"] },
+        { id: "ismuba-23", type: "isian", question: "Muhammadiyah didirikan di kota...", answer: ["Yogyakarta"] },
+        { id: "ismuba-24", type: "isian", question: "Organisasi kepanduan dalam Muhammadiyah bernama Hizbul...", answer: ["Wathan"] },
+        { id: "ismuba-25", type: "isian", question: "Jumlah sinar matahari pada lambang Muhammadiyah adalah ... sinar.", answer: ["12", "dua belas"] }
+      ]
+    };
+
+    /**
+     * ============================================================================
+     * STATE APLIKASI GLOBAL
+     * ============================================================================
+     */
+    const appState = {
+      students: [],
+      subjects: [...DEFAULT_SUBJECTS],
+      submittedRecords: [], // Daftar kombinasi "Nama|Mapel" yang sudah dikumpulkan
+      currentSession: null, // Menyimpan sesi ujian aktif
+      timerInterval: null,
+      fontSizeClass: "text-base",
+      lastSubmissionPayload: null
+    };
+
+    // Kunci penyimpanan di localStorage
+    const STORAGE_KEYS = {
+      ACTIVE_SESSION: "cbt_mismi_active_session_v1",
+      COMPLETED_LIST: "cbt_mismi_completed_exams_v1"
+    };
+
+    /**
+     * ============================================================================
+     * INISIALISASI SAAT HALAMAN DIMUAT
+     * ============================================================================
+     */
+    document.addEventListener("DOMContentLoaded", () => {
+      loadCompletedRecordsFromLocal();
+      bindEvents();
+      fetchInitialData();
+      checkExistingSession();
+    });
+
+    function bindEvents() {
+      // Login & Filter Siswa
+      document.getElementById("studentSearch").addEventListener("input", filterStudentDropdown);
+      document.getElementById("studentSelect").addEventListener("change", validateAlreadySubmitted);
+      document.getElementById("subjectSelect").addEventListener("change", validateAlreadySubmitted);
+      document.getElementById("refreshDataBtn").addEventListener("click", fetchInitialData);
+      document.getElementById("loginForm").addEventListener("submit", handleStartExam);
+
+      // Navigasi Soal
+      document.getElementById("prevBtn").addEventListener("click", () => navigateQuestion(-1));
+      document.getElementById("nextBtn").addEventListener("click", () => navigateQuestion(1));
+      document.getElementById("doubtCheckbox").addEventListener("change", toggleDoubtCurrentQuestion);
+      document.getElementById("finishExamBtn").addEventListener("click", confirmFinishExam);
+
+      // Drawer Mobile Nomor Soal
+      document.getElementById("toggleNavDrawerBtn").addEventListener("click", () => toggleMobileDrawer(true));
+      document.getElementById("closeNavDrawerBtn").addEventListener("click", () => toggleMobileDrawer(false));
+      document.getElementById("navPanelBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "navPanelBackdrop") toggleMobileDrawer(false);
+      });
+
+      // Halaman Selesai
+      document.getElementById("retrySyncBtn").addEventListener("click", () => {
+        if (appState.lastSubmissionPayload) {
+          submitPayloadToGAS(appState.lastSubmissionPayload, true);
+        }
+      });
+      document.getElementById("backToHomeBtn").addEventListener("click", resetToLoginView);
+
+      // Anti-Cheating: Deteksi Pindah Tab / Keluar Aplikasi
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+    }
+
+    /**
+     * ============================================================================
+     * PENGAMBILAN DATA DARI GOOGLE APPS SCRIPT (GET)
+     * ============================================================================
+     */
+    async function fetchInitialData() {
+      const statusDot = document.getElementById("statusDot");
+      const statusLabel = document.getElementById("statusLabel");
+
+      // Cek apakah GAS_URL sudah diisi
+      if (!GAS_URL || GAS_URL.includes("MASUKKAN_URL_WEB_APP_GAS")) {
+        appState.students = [...FALLBACK_STUDENTS];
+        appState.subjects = [...DEFAULT_SUBJECTS];
+        populateDropdowns();
+        statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+        statusLabel.textContent = "Mode Lokal Siap (Hubungkan GAS_URL untuk sinkronisasi online)";
+        return;
+      }
+
+      showLoading("Mengambil Daftar Siswa & Mapel...", "Menghubungkan ke server Google Spreadsheet MIS Muhammadiyah Iloponu");
+      statusDot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse";
+      statusLabel.textContent = "Memuat data dari server...";
+
+      try {
+        const response = await fetch(`${GAS_URL}?action=getInitialData`, {
+          method: "GET",
+          redirect: "follow"
+        });
+
+        if (!response.ok) throw new Error("Gagal merespons server GAS");
+        const data = await response.json();
+
+        // Mendukung berbagai format response JSON dari GAS
+        appState.students = Array.isArray(data.students) && data.students.length > 0
+          ? data.students
+          : [...FALLBACK_STUDENTS];
+
+        appState.subjects = Array.isArray(data.subjects) && data.subjects.length > 0
+          ? data.subjects
+          : [...DEFAULT_SUBJECTS];
+
+        // Jika server mengirimkan daftar peserta yang sudah ujian
+        if (Array.isArray(data.completed)) {
+          data.completed.forEach((item) => {
+            if (item.nama && item.mapel) {
+              registerCompletedExam(item.nama, item.mapel, false);
+            }
+          });
+        }
+
+        populateDropdowns();
+        statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+        statusLabel.textContent = `Terhubung ke Server (${appState.students.length} siswa terdaftar)`;
+      } catch (err) {
+        console.warn("Fallback ke data lokal karena gagal fetch GAS:", err);
+        appState.students = [...FALLBACK_STUDENTS];
+        appState.subjects = [...DEFAULT_SUBJECTS];
+        populateDropdowns();
+        statusDot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+        statusLabel.textContent = "Mode Cadangan Aktif (Periksa koneksi / URL GAS)";
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function populateDropdowns() {
+      renderStudentOptions(appState.students);
+
+      const subjectSelect = document.getElementById("subjectSelect");
+      const currentSub = subjectSelect.value;
+      subjectSelect.innerHTML = `<option value="">-- Pilih Mata Pelajaran --</option>`;
+
+      appState.subjects.forEach((subj) => {
+        const opt = document.createElement("option");
+        opt.value = subj;
+        opt.textContent = subj;
+        subjectSelect.appendChild(opt);
+      });
+
+      if (currentSub) subjectSelect.value = currentSub;
+      validateAlreadySubmitted();
+    }
+
+    function renderStudentOptions(list) {
+      const studentSelect = document.getElementById("studentSelect");
+      const previousVal = studentSelect.value;
+      studentSelect.innerHTML = `<option value="">-- Pilih Nama Peserta (${list.length} siswa) --</option>`;
+
+      list.forEach((name) => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        studentSelect.appendChild(opt);
+      });
+
+      if (list.includes(previousVal)) {
+        studentSelect.value = previousVal;
+      }
+
+      document.getElementById("studentCountHint").textContent =
+        `Menampilkan ${list.length} dari ${appState.students.length} siswa Kelas VI.`;
+    }
+
+    function filterStudentDropdown(e) {
+      const keyword = e.target.value.trim().toLowerCase();
+      const filtered = appState.students.filter((name) =>
+        name.toLowerCase().includes(keyword)
+      );
+      renderStudentOptions(filtered);
+
+      // Jika hasil filter tepat 1 siswa, otomatis pilih agar praktis di HP
+      if (filtered.length === 1) {
+        document.getElementById("studentSelect").value = filtered[0];
+      }
+      validateAlreadySubmitted();
+    }
+
+    /**
+     * ============================================================================
+     * VALIDASI ANTI-ULANG UJIAN PADA MAPEL YANG SAMA
+     * ============================================================================
+     */
+    function loadCompletedRecordsFromLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.COMPLETED_LIST);
+        appState.submittedRecords = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        appState.submittedRecords = [];
+      }
+    }
+
+    function registerCompletedExam(studentName, subjectName, saveToStorage = true) {
+      const key = `${studentName.trim().toLowerCase()}|${subjectName.trim().toLowerCase()}`;
+      if (!appState.submittedRecords.includes(key)) {
+        appState.submittedRecords.push(key);
+        if (saveToStorage) {
+          localStorage.setItem(STORAGE_KEYS.COMPLETED_LIST, JSON.stringify(appState.submittedRecords));
+        }
+      }
+    }
+
+    function hasCompletedExam(studentName, subjectName) {
+      if (!studentName || !subjectName) return false;
+      const key = `${studentName.trim().toLowerCase()}|${subjectName.trim().toLowerCase()}`;
+      return appState.submittedRecords.includes(key);
+    }
+
+    function validateAlreadySubmitted() {
+      const studentName = document.getElementById("studentSelect").value;
+      const subjectName = document.getElementById("subjectSelect").value;
+      const alertBox = document.getElementById("alreadySubmittedAlert");
+      const startBtn = document.getElementById("startExamBtn");
+
+      if (hasCompletedExam(studentName, subjectName)) {
+        alertBox.classList.remove("hidden");
+        startBtn.disabled = true;
+        startBtn.classList.add("opacity-50", "cursor-not-allowed");
+      } else {
+        alertBox.classList.add("hidden");
+        startBtn.disabled = false;
+        startBtn.classList.remove("opacity-50", "cursor-not-allowed");
+      }
+    }
+
+    /**
+     * ============================================================================
+     * MEMULAI & MEMULIHKAN SESI UJIAN (LOCALSTORAGE + ACAK SOAL)
+     * ============================================================================
+     */
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function checkExistingSession() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION);
+        if (!saved) return;
+
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.questions && parsed.questions.length > 0 && parsed.remainingSeconds > 0) {
+          appState.currentSession = parsed;
+          enterExamView();
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+        }
+      } catch (e) {
+        console.error("Gagal memulihkan sesi:", e);
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+      }
+    }
+
+    function handleStartExam(e) {
+      e.preventDefault();
+      const studentName = document.getElementById("studentSelect").value.trim();
+      const subjectName = document.getElementById("subjectSelect").value.trim();
+
+      if (!studentName || !subjectName) {
+        showCustomModal({
+          title: "Data Belum Lengkap",
+          message: "Silakan pilih Nama Peserta Ujian dan Mata Pelajaran terlebih dahulu.",
+          icon: "fa-circle-info",
+          iconBg: "bg-amber-100 text-amber-600",
+          confirmText: "Mengerti",
+          showCancel: false
+        });
+        return;
+      }
+
+      if (hasCompletedExam(studentName, subjectName)) {
+        validateAlreadySubmitted();
+        return;
+      }
+
+      const rawQuestions = QUESTION_BANK[subjectName];
+      if (!rawQuestions || rawQuestions.length === 0) {
+        showCustomModal({
+          title: "Soal Belum Tersedia",
+          message: `Bank soal untuk mata pelajaran <strong>${subjectName}</strong> belum diisi.`,
+          icon: "fa-folder-open",
+          iconBg: "bg-rose-100 text-rose-600",
+          confirmText: "Tutup",
+          showCancel: false
+        });
+        return;
+      }
+
+      // Acak urutan soal untuk setiap siswa
+      const randomizedQuestions = shuffleArray(rawQuestions).map((q) => {
+        const clone = JSON.parse(JSON.stringify(q));
+        // Untuk tipe menjodohkan, acak pilihan sisi kanan agar tidak urut
+        if (clone.type === "menjodohkan" && Array.isArray(clone.pairs)) {
+          clone.shuffledRightOptions = shuffleArray(clone.pairs.map((p) => p.right));
+        }
+        return clone;
+      });
+
+      appState.currentSession = {
+        studentName,
+        subjectName,
+        questions: randomizedQuestions,
+        answers: {}, // { questionId: userAnswer }
+        doubts: {},  // { questionId: boolean }
+        currentIndex: 0,
+        remainingSeconds: EXAM_DURATION_SECONDS,
+        startTime: Date.now(),
+        tabViolations: 0
+      };
+
+      saveSessionToLocal();
+      enterExamView();
+    }
+
+    function saveSessionToLocal() {
+      if (!appState.currentSession) return;
+      try {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(appState.currentSession));
+      } catch (e) {
+        console.warn("Gagal menyimpan ke localStorage:", e);
+      }
+    }
+
+    function enterExamView() {
+      const session = appState.currentSession;
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("resultView").classList.add("hidden");
+      document.getElementById("examView").classList.remove("hidden");
+
+      document.getElementById("headerSubject").textContent = session.subjectName;
+      document.getElementById("headerStudentName").textContent = `${session.studentName} • Kelas VI / Fase C • Wali Kelas: ${HOMEROOM_TEACHER}`;
+      document.getElementById("totalQuestionsCount").textContent = session.questions.length;
+      updateViolationUI();
+
+      renderCurrentQuestion();
+      renderNavigationGrid();
+      startCountdownTimer();
+    }
+
+    /**
+     * ============================================================================
+     * TIMER HITUNG MUNDUR OTOMATIS
+     * ============================================================================
+     */
+    function startCountdownTimer() {
+      if (appState.timerInterval) clearInterval(appState.timerInterval);
+      updateTimerDisplay();
+
+      appState.timerInterval = setInterval(() => {
+        if (!appState.currentSession) {
+          clearInterval(appState.timerInterval);
+          return;
+        }
+
+        appState.currentSession.remainingSeconds -= 1;
+        updateTimerDisplay();
+
+        // Simpan sisa waktu ke localStorage setiap 5 detik
+        if (appState.currentSession.remainingSeconds % 5 === 0) {
+          saveSessionToLocal();
+        }
+
+        if (appState.currentSession.remainingSeconds <= 0) {
+          clearInterval(appState.timerInterval);
+          autoSubmitOnTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const secs = Math.max(0, appState.currentSession.remainingSeconds);
+      const mins = Math.floor(secs / 60);
+      const remSecs = secs % 60;
+      const formatted = `${String(mins).padStart(2, "0")}:${String(remSecs).padStart(2, "0")}`;
+
+      const timerDisplay = document.getElementById("timerDisplay");
+      const timerBox = document.getElementById("timerBox");
+      timerDisplay.textContent = formatted;
+
+      // Peringatan visual jika waktu tersisa < 5 menit
+      if (secs <= 300) {
+        timerBox.classList.remove("bg-slate-900");
+        timerBox.classList.add("bg-rose-600", "animate-pulse");
+      } else {
+        timerBox.classList.add("bg-slate-900");
+        timerBox.classList.remove("bg-rose-600", "animate-pulse");
+      }
+    }
+
+    function autoSubmitOnTimeout() {
+      showCustomModal({
+        title: "Waktu Ujian Telah Habis",
+        message: "Alokasi waktu 60 menit telah berakhir. Jawaban Anda sedang dikumpulkan secara otomatis.",
+        icon: "fa-hourglass-end",
+        iconBg: "bg-rose-100 text-rose-600",
+        confirmText: "Lihat Hasil",
+        showCancel: false,
+        onConfirm: () => finalizeAndSubmitExam()
+      });
+      // Tetap eksekusi pengiriman otomatis di latar belakang segera
+      finalizeAndSubmitExam();
+    }
+
+    /**
+     * ============================================================================
+     * FITUR ANTI-CURANG (DETEKSI PINDAH TAB / KELUAR HALAMAN)
+     * ============================================================================
+     */
+    function handleVisibilityChange() {
+      if (document.hidden && appState.currentSession && !document.getElementById("examView").classList.contains("hidden")) {
+        appState.currentSession.tabViolations += 1;
+        saveSessionToLocal();
+        updateViolationUI();
+      } else if (!document.hidden && appState.currentSession && !document.getElementById("examView").classList.contains("hidden")) {
+        // Saat siswa kembali ke tab ujian, tampilkan peringatan sopan
+        const count = appState.currentSession.tabViolations;
+        if (count > 0) {
+          showCustomModal({
+            title: "Peringatan Aktivitas Ujian",
+            message: `Sistem mendeteksi Anda berpindah tab atau keluar dari layar ujian (<strong>${count} kali</strong>). Mohon tetap fokus pada halaman ujian karena aktivitas ini tercatat otomatis untuk guru pengawas.`,
+            icon: "fa-eye-slash",
+            iconBg: "bg-rose-100 text-rose-600",
+            confirmText: "Saya Mengerti, Lanjut Ujian",
+            showCancel: false
+          });
+        }
+      }
+    }
+
+    function updateViolationUI() {
+      if (!appState.currentSession) return;
+      const count = appState.currentSession.tabViolations;
+      const badge = document.getElementById("violationBadge");
+      document.getElementById("violationCountHeader").textContent = count;
+      if (count > 0) {
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    /**
+     * ============================================================================
+     * RENDER SOAL DINAMIS BERDASARKAN TIPE SOAL
+     * ============================================================================
+     */
+    function setFontSize(sizeClass) {
+      appState.fontSizeClass = sizeClass;
+      const container = document.getElementById("questionContainer");
+      container.classList.remove("text-sm", "text-base", "text-lg");
+      container.classList.add(sizeClass);
+    }
+
+    function getQuestionTypeLabel(type) {
+      const map = {
+        pg: "Pilihan Ganda",
+        pg_kompleks: "Pilihan Ganda Kompleks (Multi-Jawaban)",
+        benar_salah: "Benar / Salah",
+        menjodohkan: "Menjodohkan",
+        isian: "Isian Singkat",
+        uraian: "Uraian / Esai"
+      };
+      return map[type] || "Soal Ujian";
+    }
+
+    function renderCurrentQuestion() {
+      const session = appState.currentSession;
+      const idx = session.currentIndex;
+      const q = session.questions[idx];
+      const currentAns = session.answers[q.id];
+
+      document.getElementById("currentQuestionNumber").textContent = idx + 1;
+      document.getElementById("questionTypeBadge").textContent = getQuestionTypeLabel(q.type);
+      document.getElementById("doubtCheckbox").checked = Boolean(session.doubts[q.id]);
+
+      // Tombol Prev / Next
+      document.getElementById("prevBtn").disabled = idx === 0;
+      const nextBtn = document.getElementById("nextBtn");
+      if (idx === session.questions.length - 1) {
+        nextBtn.innerHTML = `<span>Selesai & Kumpul</span><i class="fa-solid fa-check"></i>`;
+        nextBtn.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+        nextBtn.classList.add("bg-rose-600", "hover:bg-rose-700");
+      } else {
+        nextBtn.innerHTML = `<span>Selanjutnya</span><i class="fa-solid fa-chevron-right"></i>`;
+        nextBtn.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+        nextBtn.classList.remove("bg-rose-600", "hover:bg-rose-700");
+      }
+
+      const container = document.getElementById("questionContainer");
+      let html = `
+        <div class="whitespace-pre-line font-medium text-slate-800 bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
+          ${escapeHTML(q.question)}
+        </div>
+      `;
+
+      // Render input berdasarkan tipe soal
+      if (q.type === "pg") {
+        const letters = ["A", "B", "C", "D", "E"];
+        html += `<div class="space-y-3">`;
+        q.options.forEach((optText, optIdx) => {
+          const isChecked = currentAns === optIdx;
+          html += `
+            <label class="flex items-start gap-3.5 p-3.5 rounded-xl border-2 cursor-pointer transition ${
+              isChecked
+                ? "border-emerald-500 bg-emerald-50/70 shadow-xs"
+                : "border-slate-200 hover:border-emerald-300 hover:bg-slate-50"
+            }">
+              <input
+                type="radio"
+                name="q_${q.id}"
+                value="${optIdx}"
+                ${isChecked ? "checked" : ""}
+                onchange="handleSingleChoiceAnswer('${q.id}', ${optIdx})"
+                class="mt-1 w-4 h-4 accent-emerald-600 shrink-0"
+              />
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                isChecked ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"
+              }">${letters[optIdx] || optIdx + 1}</span>
+              <span class="text-slate-800 pt-0.5">${escapeHTML(optText)}</span>
+            </label>
+          `;
+        });
+        html += `</div>`;
+      } else if (q.type === "pg_kompleks") {
+        const letters = ["A", "B", "C", "D", "E"];
+        const selectedArr = Array.isArray(currentAns) ? currentAns : [];
+        html += `
+          <p class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-2 rounded-lg border border-indigo-100">
+            <i class="fa-solid fa-circle-info mr-1"></i> Petunjuk: Anda dapat memilih lebih dari satu jawaban yang benar.
+          </p>
+          <div class="space-y-3">
+        `;
+        q.options.forEach((optText, optIdx) => {
+          const isChecked = selectedArr.includes(optIdx);
+          html += `
+            <label class="flex items-start gap-3.5 p-3.5 rounded-xl border-2 cursor-pointer transition ${
+              isChecked
+                ? "border-indigo-500 bg-indigo-50/60 shadow-xs"
+                : "border-slate-200 hover:border-indigo-300 hover:bg-slate-50"
+            }">
+              <input
+                type="checkbox"
+                value="${optIdx}"
+                ${isChecked ? "checked" : ""}
+                onchange="handleMultiChoiceAnswer('${q.id}', ${optIdx}, this.checked)"
+                class="mt-1 w-4 h-4 accent-indigo-600 rounded shrink-0"
+              />
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                isChecked ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700"
+              }">${letters[optIdx] || optIdx + 1}</span>
+              <span class="text-slate-800 pt-0.5">${escapeHTML(optText)}</span>
+            </label>
+          `;
+        });
+        html += `</div>`;
+      } else if (q.type === "benar_salah") {
+        const ansArr = Array.isArray(currentAns) ? currentAns : new Array(q.statements.length).fill(null);
+        html += `
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 text-xs uppercase">
+                  <th class="p-3.5 border-b border-slate-200">Pernyataan</th>
+                  <th class="p-3.5 border-b border-slate-200 text-center w-24">Benar</th>
+                  <th class="p-3.5 border-b border-slate-200 text-center w-24">Salah</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+        `;
+        q.statements.forEach((stmt, sIdx) => {
+          const val = ansArr[sIdx];
+          html += `
+            <tr class="hover:bg-slate-50">
+              <td class="p-3.5 text-slate-800">${escapeHTML(stmt)}</td>
+              <td class="p-3.5 text-center">
+                <input
+                  type="radio"
+                  name="bs_${q.id}_${sIdx}"
+                  ${val === true ? "checked" : ""}
+                  onchange="handleTrueFalseAnswer('${q.id}', ${sIdx}, true, ${q.statements.length})"
+                  class="w-4 h-4 accent-emerald-600 cursor-pointer"
+                />
+              </td>
+              <td class="p-3.5 text-center">
+                <input
+                  type="radio"
+                  name="bs_${q.id}_${sIdx}"
+                  ${val === false ? "checked" : ""}
+                  onchange="handleTrueFalseAnswer('${q.id}', ${sIdx}, false, ${q.statements.length})"
+                  class="w-4 h-4 accent-rose-600 cursor-pointer"
+                />
+              </td>
+            </tr>
+          `;
+        });
+        html += `</tbody></table></div>`;
+      } else if (q.type === "menjodohkan") {
+        const ansArr = Array.isArray(currentAns) ? currentAns : new Array(q.pairs.length).fill("");
+        const rightChoices = q.shuffledRightOptions || q.pairs.map((p) => p.right);
+        html += `<div class="space-y-3">`;
+        q.pairs.forEach((pair, pIdx) => {
+          html += `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="font-medium text-slate-800 sm:w-1/2 flex items-start gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-bold">${pIdx + 1}</span>
+                <span>${escapeHTML(pair.left)}</span>
+              </div>
+              <div class="sm:w-1/2">
+                <select
+                  onchange="handleMatchingAnswer('${q.id}', ${pIdx}, this.value, ${q.pairs.length})"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                >
+                  <option value="">-- Pilih Pasangan --</option>
+                  ${rightChoices
+                    .map(
+                      (choice) => `
+                    <option value="${escapeHTML(choice)}" ${ansArr[pIdx] === choice ? "selected" : ""}>
+                      ${escapeHTML(choice)}
+                    </option>
+                  `
+                    )
+                    .join("")}
+                </select>
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      } else if (q.type === "isian") {
+        const val = typeof currentAns === "string" ? currentAns : "";
+        html += `
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Jawaban Singkat Anda:</label>
+            <input
+              type="text"
+              value="${escapeHTML(val)}"
+              oninput="handleTextAnswer('${q.id}', this.value)"
+              placeholder="Ketik jawaban singkat di sini..."
+              class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none text-slate-900 font-medium"
+            />
+          </div>
+        `;
+      } else if (q.type === "uraian") {
+        const val = typeof currentAns === "string" ? currentAns : "";
+        html += `
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Jawaban Uraian / Esai Anda:</label>
+            <textarea
+              rows="5"
+              oninput="handleTextAnswer('${q.id}', this.value)"
+              placeholder="Tuliskan penjelasan jawaban Anda secara lengkap dan jelas..."
+              class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none text-slate-900 leading-relaxed"
+            >${escapeHTML(val)}</textarea>
+            <p class="text-xs text-slate-400">Jawaban uraian akan tersimpan otomatis dan dikoreksi langsung oleh guru.</p>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    /**
+     * ============================================================================
+     * HANDLER PENYIMPANAN JAWABAN TIAP TIPE SOAL
+     * ============================================================================
+     */
+    function handleSingleChoiceAnswer(qId, optIdx) {
+      appState.currentSession.answers[qId] = optIdx;
+      saveSessionToLocal();
+      renderCurrentQuestion();
+      renderNavigationGrid();
+    }
+
+    function handleMultiChoiceAnswer(qId, optIdx, isChecked) {
+      let arr = Array.isArray(appState.currentSession.answers[qId])
+        ? [...appState.currentSession.answers[qId]]
+        : [];
+      if (isChecked) {
+        if (!arr.includes(optIdx)) arr.push(optIdx);
+      } else {
+        arr = arr.filter((item) => item !== optIdx);
+      }
+      arr.sort((a, b) => a - b);
+      appState.currentSession.answers[qId] = arr;
+      saveSessionToLocal();
+      renderCurrentQuestion();
+      renderNavigationGrid();
+    }
+
+    function handleTrueFalseAnswer(qId, stmtIdx, boolVal, totalStatements) {
+      let arr = Array.isArray(appState.currentSession.answers[qId])
+        ? [...appState.currentSession.answers[qId]]
+        : new Array(totalStatements).fill(null);
+      arr[stmtIdx] = boolVal;
+      appState.currentSession.answers[qId] = arr;
+      saveSessionToLocal();
+      renderNavigationGrid();
+    }
+
+    function handleMatchingAnswer(qId, pairIdx, selectedRight, totalPairs) {
+      let arr = Array.isArray(appState.currentSession.answers[qId])
+        ? [...appState.currentSession.answers[qId]]
+        : new Array(totalPairs).fill("");
+      arr[pairIdx] = selectedRight;
+      appState.currentSession.answers[qId] = arr;
+      saveSessionToLocal();
+      renderNavigationGrid();
+    }
+
+    function handleTextAnswer(qId, textVal) {
+      appState.currentSession.answers[qId] = textVal;
+      saveSessionToLocal();
+      renderNavigationGrid();
+    }
+
+    function isQuestionAnswered(q, ans) {
+      if (ans === undefined || ans === null) return false;
+      if (q.type === "pg") return typeof ans === "number";
+      if (q.type === "pg_kompleks") return Array.isArray(ans) && ans.length > 0;
+      if (q.type === "benar_salah") return Array.isArray(ans) && ans.every((v) => v === true || v === false);
+      if (q.type === "menjodohkan") return Array.isArray(ans) && ans.every((v) => typeof v === "string" && v.trim() !== "");
+      if (q.type === "isian" || q.type === "uraian") return typeof ans === "string" && ans.trim().length > 0;
+      return false;
+    }
+
+    /**
+     * ============================================================================
+     * PANEL NAVIGASI NOMOR SOAL & RAGU-RAGU
+     * ============================================================================
+     */
+    function renderNavigationGrid() {
+      const session = appState.currentSession;
+      const grid = document.getElementById("questionGrid");
+      grid.innerHTML = "";
+
+      let answeredCount = 0;
+
+      session.questions.forEach((q, idx) => {
+        const ans = session.answers[q.id];
+        const answered = isQuestionAnswered(q, ans);
+        const isDoubt = Boolean(session.doubts[q.id]);
+        const isCurrent = idx === session.currentIndex;
+
+        if (answered) answeredCount++;
+
+        let colorClass = "bg-slate-200 text-slate-700 hover:bg-slate-300"; // Belum dijawab (abu-abu)
+        if (isDoubt) {
+          colorClass = "bg-amber-400 text-amber-950 hover:bg-amber-500"; // Ragu-ragu (kuning)
+        } else if (answered) {
+          colorClass = "bg-emerald-500 text-white hover:bg-emerald-600"; // Terjawab (hijau)
+        }
+
+        const ringClass = isCurrent ? "ring-2 ring-offset-2 ring-slate-900 scale-105" : "";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `h-10 rounded-xl font-bold text-xs transition flex items-center justify-center ${colorClass} ${ringClass}`;
+        btn.textContent = idx + 1;
+        btn.onclick = () => {
+          session.currentIndex = idx;
+          saveSessionToLocal();
+          renderCurrentQuestion();
+          renderNavigationGrid();
+          toggleMobileDrawer(false);
+        };
+        grid.appendChild(btn);
+      });
+
+      const total = session.questions.length;
+      const pct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+      document.getElementById("progressSummaryText").textContent = `${answeredCount} / ${total} Terjawab`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function navigateQuestion(step) {
+      const session = appState.currentSession;
+      const nextIdx = session.currentIndex + step;
+
+      if (nextIdx >= session.questions.length) {
+        confirmFinishExam();
+        return;
+      }
+
+      if (nextIdx >= 0 && nextIdx < session.questions.length) {
+        session.currentIndex = nextIdx;
+        saveSessionToLocal();
+        renderCurrentQuestion();
+        renderNavigationGrid();
+      }
+    }
+
+    function toggleDoubtCurrentQuestion(e) {
+      const session = appState.currentSession;
+      const q = session.questions[session.currentIndex];
+      session.doubts[q.id] = e.target.checked;
+      saveSessionToLocal();
+      renderNavigationGrid();
+    }
+
+    function toggleMobileDrawer(open) {
+      const backdrop = document.getElementById("navPanelBackdrop");
+      if (open) {
+        backdrop.classList.remove("hidden");
+      } else {
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    /**
+     * ============================================================================
+     * PENILAIAN OTOMATIS & PENGUMPULAN JAWABAN KE GOOGLE APPS SCRIPT (POST)
+     * ============================================================================
+     */
+    function confirmFinishExam() {
+      const session = appState.currentSession;
+      const total = session.questions.length;
+      let answeredCount = 0;
+      let doubtCount = 0;
+
+      session.questions.forEach((q) => {
+        if (isQuestionAnswered(q, session.answers[q.id])) answeredCount++;
+        if (session.doubts[q.id]) doubtCount++;
+      });
+
+      const unansweredCount = total - answeredCount;
+      let warningHtml = `<p>Apakah Anda yakin ingin mengakhiri dan mengumpulkan ujian <strong>${escapeHTML(session.subjectName)}</strong>?</p>`;
+
+      if (unansweredCount > 0 || doubtCount > 0) {
+        warningHtml += `
+          <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+            ${unansweredCount > 0 ? `<p>&bull; Masih ada <strong>${unansweredCount} soal</strong> yang belum dijawab.</p>` : ""}
+            ${doubtCount > 0 ? `<p>&bull; Masih ada <strong>${doubtCount} soal</strong> yang ditandai ragu-ragu.</p>` : ""}
+          </div>
+        `;
+      } else {
+        warningHtml += `<p class="mt-2 text-xs text-emerald-700 font-semibold">Seluruh ${total} soal telah terjawab dengan lengkap.</p>`;
+      }
+
+      showCustomModal({
+        title: "Konfirmasi Kumpulkan Ujian",
+        message: warningHtml,
+        icon: "fa-paper-plane",
+        iconBg: "bg-emerald-100 text-emerald-600",
+        confirmText: "Ya, Kumpulkan Sekarang",
+        cancelText: "Periksa Kembali",
+        showCancel: true,
+        onConfirm: () => finalizeAndSubmitExam()
+      });
+    }
+
+    function calculateObjectiveScore(session) {
+      let totalObjectiveQuestions = 0;
+      let earnedObjectivePoints = 0;
+      let essayCount = 0;
+      const detailedAnswers = [];
+
+      session.questions.forEach((q, idx) => {
+        const userAns = session.answers[q.id];
+
+        if (q.type === "uraian") {
+          essayCount++;
+          detailedAnswers.push({
+            no: idx + 1,
+            id: q.id,
+            type: q.type,
+            question: q.question,
+            userAnswer: userAns || "(Tidak dijawab)",
+            rubric: q.rubric || ""
+          });
+          return;
+        }
+
+        totalObjectiveQuestions++;
+        let itemScore = 0; // Skala 0 sampai 1 per butir objektif
+
+        if (q.type === "pg") {
+          if (userAns === q.answer) itemScore = 1;
+        } else if (q.type === "pg_kompleks") {
+          if (Array.isArray(userAns) && Array.isArray(q.answer)) {
+            const correctSet = new Set(q.answer);
+            let correctChosen = 0;
+            let wrongChosen = 0;
+            userAns.forEach((val) => {
+              if (correctSet.has(val)) correctChosen++;
+              else wrongChosen++;
+            });
+            if (wrongChosen === 0 && correctChosen === correctSet.size) {
+              itemScore = 1;
+            } else if (correctChosen > 0) {
+              // Skor parsial proporsional
+              itemScore = Math.max(0, (correctChosen - wrongChosen) / correctSet.size);
+            }
+          }
+        } else if (q.type === "benar_salah") {
+          if (Array.isArray(userAns) && Array.isArray(q.answer)) {
+            let match = 0;
+            q.answer.forEach((expected, i) => {
+              if (userAns[i] === expected) match++;
+            });
+            itemScore = match / q.answer.length;
+          }
+        } else if (q.type === "menjodohkan") {
+          if (Array.isArray(userAns) && Array.isArray(q.answer)) {
+            let match = 0;
+            q.answer.forEach((expected, i) => {
+              if (userAns[i] === expected) match++;
+            });
+            itemScore = match / q.answer.length;
+          }
+        } else if (q.type === "isian") {
+          if (typeof userAns === "string" && Array.isArray(q.answer)) {
+            const normalizedUser = userAns.trim().toLowerCase();
+            const isMatch = q.answer.some((k) => k.trim().toLowerCase() === normalizedUser);
+            if (isMatch) itemScore = 1;
+          }
+        }
+
+        earnedObjectivePoints += itemScore;
+
+        detailedAnswers.push({
+          no: idx + 1,
+          id: q.id,
+          type: q.type,
+          userAnswer: userAns !== undefined ? userAns : null,
+          keyAnswer: q.answer,
+          point: Number(itemScore.toFixed(2))
+        });
+      });
+
+      const finalScore = totalObjectiveQuestions > 0
+        ? Math.round((earnedObjectivePoints / totalObjectiveQuestions) * 100)
+        : 0;
+
+      return {
+        objectiveScore: finalScore,
+        correctEquivalent: Number(earnedObjectivePoints.toFixed(1)),
+        totalObjectiveQuestions,
+        essayCount,
+        detailedAnswers
+      };
+    }
+
+    async function finalizeAndSubmitExam() {
+      const session = appState.currentSession;
+      if (!session) return;
+
+      if (appState.timerInterval) {
+        clearInterval(appState.timerInterval);
+        appState.timerInterval = null;
+      }
+
+      const elapsedSeconds = Math.max(1, EXAM_DURATION_SECONDS - session.remainingSeconds);
+      const mins = Math.floor(elapsedSeconds / 60);
+      const secs = elapsedSeconds % 60;
+      const durationText = `${mins} menit ${secs} detik`;
+
+      const evaluation = calculateObjectiveScore(session);
+
+      // Tandai siswa sudah mengerjakan mapel ini agar tidak dapat mengulang
+      registerCompletedExam(session.studentName, session.subjectName, true);
+
+      // Susun payload untuk dikirim ke Google Apps Script
+      const payload = {
+        timestamp: new Date().toISOString(),
+        namaSiswa: session.studentName,
+        kelas: "Kelas VI / Fase C",
+        waliKelas: HOMEROOM_TEACHER,
+        mataPelajaran: session.subjectName,
+        skorObjektif: evaluation.objectiveScore,
+        detailJawaban: JSON.stringify(evaluation.detailedAnswers),
+        jumlahPindahTab: session.tabViolations,
+        durasiPengerjaan: durationText
+      };
+
+      appState.lastSubmissionPayload = payload;
+
+      // Hapus sesi aktif dari localStorage
+      localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+      appState.currentSession = null;
+
+      // Tampilkan Halaman Hasil
+      document.getElementById("examView").classList.add("hidden");
+      document.getElementById("resultView").classList.remove("hidden");
+
+      document.getElementById("resStudentName").textContent = payload.namaSiswa;
+      document.getElementById("resSubject").textContent = payload.mataPelajaran;
+      document.getElementById("resHomeroomTeacher").textContent = payload.waliKelas;
+      document.getElementById("resDuration").textContent = payload.durasiPengerjaan;
+      document.getElementById("resViolations").textContent = `${payload.jumlahPindahTab} kali`;
+      document.getElementById("resObjectiveScore").textContent = evaluation.objectiveScore;
+      document.getElementById("resCorrectCount").textContent = evaluation.correctEquivalent;
+      document.getElementById("resTotalObj").textContent = evaluation.totalObjectiveQuestions;
+      document.getElementById("resEssayCount").textContent = evaluation.essayCount;
+
+      // Kirim ke Google Apps Script via fetch POST (Content-Type: text/plain)
+      await submitPayloadToGAS(payload, false);
+    }
+
+    async function submitPayloadToGAS(payload, isManualRetry) {
+      const banner = document.getElementById("syncResultBanner");
+      const icon = document.getElementById("syncResultIcon");
+      const text = document.getElementById("syncResultText");
+      const retryBtn = document.getElementById("retrySyncBtn");
+
+      if (!GAS_URL || GAS_URL.includes("MASUKKAN_URL_WEB_APP_GAS")) {
+        banner.className = "p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between gap-3";
+        icon.className = "fa-solid fa-triangle-exclamation text-base text-amber-600";
+        text.textContent = "Mode Uji Lokal: Nilai tampil di layar. Isi konstanta GAS_URL agar hasil terkirim ke Spreadsheet.";
+        retryBtn.classList.add("hidden");
+        return;
+      }
+
+      showLoading("Mengirim Hasil Ujian...", "Menyimpan nilai dan jawaban Anda ke server Spreadsheet MIS Muhammadiyah Iloponu");
+
+      try {
+        // Menggunakan Content-Type: text/plain agar bebas kendala preflight CORS di Google Apps Script
+        const response = await fetch(GAS_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) throw new Error("Server GAS mengembalikan status error");
+
+        banner.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between gap-3";
+        icon.className = "fa-solid fa-cloud-check text-base text-emerald-600";
+        text.textContent = "Alhamdulillah! Data jawaban dan nilai berhasil tersimpan di Spreadsheet guru.";
+        retryBtn.classList.add("hidden");
+      } catch (err) {
+        console.error("Gagal mengirim ke GAS:", err);
+        banner.className = "p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-3";
+        icon.className = "fa-solid fa-circle-xmark text-base text-rose-600";
+        text.textContent = "Koneksi terganggu saat mengirim ke server. Silakan tekan tombol Kirim Ulang.";
+        retryBtn.classList.remove("hidden");
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function resetToLoginView() {
+      document.getElementById("resultView").classList.add("hidden");
+      document.getElementById("examView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      validateAlreadySubmitted();
+    }
+
+    /**
+     * ============================================================================
+     * UTILITAS UI: MODAL DIALOG KUSTOM, LOADING & SANITASI HTML
+     * ============================================================================
+     */
+    function showLoading(title, subtext) {
+      document.getElementById("loadingText").textContent = title || "Memproses...";
+      document.getElementById("loadingSubtext").textContent = subtext || "Mohon tunggu sebentar.";
+      const overlay = document.getElementById("loadingOverlay");
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+    }
+
+    function hideLoading() {
+      const overlay = document.getElementById("loadingOverlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+
+    function showCustomModal({
+      title = "Informasi",
+      message = "",
+      icon = "fa-circle-info",
+      iconBg = "bg-emerald-100 text-emerald-600",
+      confirmText = "OK",
+      cancelText = "Batal",
+      showCancel = true,
+      onConfirm = null
+    }) {
+      const modal = document.getElementById("customModal");
+      const iconContainer = document.getElementById("modalIconContainer");
+      const iconEl = document.getElementById("modalIcon");
+      const confirmBtn = document.getElementById("modalConfirmBtn");
+      const cancelBtn = document.getElementById("modalCancelBtn");
+
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = message;
+      iconContainer.className = `w-11 h-11 rounded-full flex items-center justify-center text-xl shrink-0 ${iconBg}`;
+      iconEl.className = `fa-solid ${icon}`;
+
+      confirmBtn.textContent = confirmText;
+      cancelBtn.textContent = cancelText;
+      cancelBtn.style.display = showCancel ? "inline-flex" : "none";
+
+      const closeModal = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+
+      cancelBtn.onclick = closeModal;
+      confirmBtn.onclick = () => {
+        closeModal();
+        if (typeof onConfirm === "function") onConfirm();
+      };
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function escapeHTML(str) {
+      if (typeof str !== "string") return "";
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
