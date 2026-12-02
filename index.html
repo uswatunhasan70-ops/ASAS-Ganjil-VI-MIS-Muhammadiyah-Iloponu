@@ -153,15 +153,6 @@
           </select>
         </div>
 
-        <!-- Peringatan Jika Sudah Mengerjakan -->
-        <div id="alreadySubmittedAlert" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
-          <i class="fa-solid fa-circle-exclamation text-base mt-0.5 shrink-0"></i>
-          <div>
-            <p class="font-bold">Akses Ditolak: Ujian Sudah Dikerjakan</p>
-            <p class="mt-0.5">Peserta atas nama tersebut sudah mengumpulkan jawaban untuk mata pelajaran ini. Ujian tidak dapat diulang.</p>
-          </div>
-        </div>
-
         <!-- Informasi Tata Tertib Singkat -->
         <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 space-y-1">
           <p class="font-bold flex items-center gap-1.5">
@@ -861,7 +852,6 @@
     const appState = {
       students: [],
       subjects: [...DEFAULT_SUBJECTS],
-      submittedRecords: [], // Daftar kombinasi "Nama|Mapel" yang sudah dikumpulkan
       currentSession: null, // Menyimpan sesi ujian aktif
       timerInterval: null,
       fontSizeClass: "text-base",
@@ -870,8 +860,7 @@
 
     // Kunci penyimpanan di localStorage
     const STORAGE_KEYS = {
-      ACTIVE_SESSION: "cbt_mismi_active_session_v1",
-      COMPLETED_LIST: "cbt_mismi_completed_exams_v1"
+      ACTIVE_SESSION: "cbt_mismi_active_session_v1"
     };
 
     /**
@@ -880,7 +869,6 @@
      * ============================================================================
      */
     document.addEventListener("DOMContentLoaded", () => {
-      loadCompletedRecordsFromLocal();
       bindEvents();
       fetchInitialData();
       checkExistingSession();
@@ -889,8 +877,6 @@
     function bindEvents() {
       // Login & Filter Siswa
       document.getElementById("studentSearch").addEventListener("input", filterStudentDropdown);
-      document.getElementById("studentSelect").addEventListener("change", validateAlreadySubmitted);
-      document.getElementById("subjectSelect").addEventListener("change", validateAlreadySubmitted);
       document.getElementById("refreshDataBtn").addEventListener("click", fetchInitialData);
       document.getElementById("loginForm").addEventListener("submit", handleStartExam);
 
@@ -960,15 +946,6 @@
           ? data.subjects
           : [...DEFAULT_SUBJECTS];
 
-        // Jika server mengirimkan daftar peserta yang sudah ujian
-        if (Array.isArray(data.completed)) {
-          data.completed.forEach((item) => {
-            if (item.nama && item.mapel) {
-              registerCompletedExam(item.nama, item.mapel, false);
-            }
-          });
-        }
-
         populateDropdowns();
         statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
         statusLabel.textContent = `Terhubung ke Server (${appState.students.length} siswa terdaftar)`;
@@ -999,7 +976,6 @@
       });
 
       if (currentSub) subjectSelect.value = currentSub;
-      validateAlreadySubmitted();
     }
 
     function renderStudentOptions(list) {
@@ -1032,54 +1008,6 @@
       // Jika hasil filter tepat 1 siswa, otomatis pilih agar praktis di HP
       if (filtered.length === 1) {
         document.getElementById("studentSelect").value = filtered[0];
-      }
-      validateAlreadySubmitted();
-    }
-
-    /**
-     * ============================================================================
-     * VALIDASI ANTI-ULANG UJIAN PADA MAPEL YANG SAMA
-     * ============================================================================
-     */
-    function loadCompletedRecordsFromLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.COMPLETED_LIST);
-        appState.submittedRecords = raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        appState.submittedRecords = [];
-      }
-    }
-
-    function registerCompletedExam(studentName, subjectName, saveToStorage = true) {
-      const key = `${studentName.trim().toLowerCase()}|${subjectName.trim().toLowerCase()}`;
-      if (!appState.submittedRecords.includes(key)) {
-        appState.submittedRecords.push(key);
-        if (saveToStorage) {
-          localStorage.setItem(STORAGE_KEYS.COMPLETED_LIST, JSON.stringify(appState.submittedRecords));
-        }
-      }
-    }
-
-    function hasCompletedExam(studentName, subjectName) {
-      if (!studentName || !subjectName) return false;
-      const key = `${studentName.trim().toLowerCase()}|${subjectName.trim().toLowerCase()}`;
-      return appState.submittedRecords.includes(key);
-    }
-
-    function validateAlreadySubmitted() {
-      const studentName = document.getElementById("studentSelect").value;
-      const subjectName = document.getElementById("subjectSelect").value;
-      const alertBox = document.getElementById("alreadySubmittedAlert");
-      const startBtn = document.getElementById("startExamBtn");
-
-      if (hasCompletedExam(studentName, subjectName)) {
-        alertBox.classList.remove("hidden");
-        startBtn.disabled = true;
-        startBtn.classList.add("opacity-50", "cursor-not-allowed");
-      } else {
-        alertBox.classList.add("hidden");
-        startBtn.disabled = false;
-        startBtn.classList.remove("opacity-50", "cursor-not-allowed");
       }
     }
 
@@ -1129,11 +1057,6 @@
           confirmText: "Mengerti",
           showCancel: false
         });
-        return;
-      }
-
-      if (hasCompletedExam(studentName, subjectName)) {
-        validateAlreadySubmitted();
         return;
       }
 
@@ -1820,9 +1743,6 @@
 
       const evaluation = calculateObjectiveScore(session);
 
-      // Tandai siswa sudah mengerjakan mapel ini agar tidak dapat mengulang
-      registerCompletedExam(session.studentName, session.subjectName, true);
-
       // Susun payload untuk dikirim ke Google Apps Script
       const payload = {
         timestamp: new Date().toISOString(),
@@ -1907,7 +1827,6 @@
       document.getElementById("resultView").classList.add("hidden");
       document.getElementById("examView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
-      validateAlreadySubmitted();
     }
 
     /**
